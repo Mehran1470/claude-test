@@ -274,22 +274,24 @@ echo no | avdmanager create avd -n t -k "$IMG" --force >> "$OUT/sdkmanager.log" 
 log "avdmanager create exit code: $?"
 
 # ---- verify setup for real (no assumptions) --------------------------------
+# NOTE: a bare `ldd` on the emulator binaries is NOT a valid check: the emulator
+# launcher sets LD_LIBRARY_PATH for its own bundled libs (libQt6*, libandroid-emu-*,
+# libc++ ...), so ldd reports them "not found" although they load fine at run time.
+# The real check is to RUN the emulator the way it will really be started.
 SETUP_OK=1
-MISSING=""
-for b in "$SDK/emulator/emulator" "$SDK/emulator/qemu/linux-x86_64/qemu-system-x86_64"; do
-  if [ ! -x "$b" ]; then MISSING="$MISSING binary-missing:$b"
-  else MISSING="$MISSING $(ldd "$b" 2>&1 | grep 'not found' | tr -s ' \t\n' ' ')"; fi
-done
-MISSING=$(echo "$MISSING" | sed 's/^ *//; s/ *$//')
-if [ -z "$MISSING" ]; then
-  result emulator_runtime PASS "all shared libraries of emulator and qemu resolved"
-else
-  result emulator_runtime INFRA_FAIL "missing: $MISSING"
+EMU_VER_OUT=$(timeout 60 emulator -version 2>&1); EMU_VER_RC=$?
+if echo "$EMU_VER_OUT" | grep -qE 'error while loading shared libraries|cannot open shared object file'; then
+  result emulator_runtime INFRA_FAIL "emulator -version cannot load a library: $(echo "$EMU_VER_OUT" | grep -E 'error while loading|cannot open shared' | head -n 2 | tr '\n' ' ')"
   SETUP_OK=0
+elif ! echo "$EMU_VER_OUT" | grep -q 'Android emulator version'; then
+  result emulator_runtime INFRA_FAIL "emulator -version rc=$EMU_VER_RC printed no version: $(echo "$EMU_VER_OUT" | head -n 3 | tr '\n' ' ')"
+  SETUP_OK=0
+else
+  result emulator_runtime PASS "emulator -version ran: $(echo "$EMU_VER_OUT" | grep -m1 'Android emulator version')"
 fi
 
 if [ -f "$ANDROID_AVD_HOME/t.ini" ] && [ -d "$ANDROID_AVD_HOME/t.avd" ]; then AVD_FILES=1; else AVD_FILES=0; fi
-if [ -z "$MISSING" ]; then
+if [ "$SETUP_OK" = 1 ]; then
   LISTED=$(timeout 60 emulator -list-avds 2>&1)
   if [ "$AVD_FILES" = 1 ] && echo "$LISTED" | grep -qx t; then
     result avd_setup PASS "t.ini + t.avd in ANDROID_AVD_HOME=$ANDROID_AVD_HOME and 'emulator -list-avds' lists t"
@@ -300,18 +302,16 @@ if [ -z "$MISSING" ]; then
   fi
 else
   if [ "$AVD_FILES" = 1 ]; then
-    result avd_setup INFRA_FAIL "files exist in $ANDROID_AVD_HOME but 'emulator -list-avds' was not checked (emulator cannot start, see emulator_runtime)"
+    result avd_setup INFRA_FAIL "files exist in $ANDROID_AVD_HOME but 'emulator -list-avds' was not checked (emulator cannot run, see emulator_runtime)"
   else
     result avd_setup INFRA_FAIL "t.ini/t.avd NOT in $ANDROID_AVD_HOME; found elsewhere: $(find "$HOME" -maxdepth 6 -name t.ini 2>/dev/null | tr '\n' ' ')"
   fi
-  SETUP_OK=0
 fi
 
 {
   echo "--- env"; env | grep -E '^(HOME|XDG_|ANDROID_)' | sort
-  echo "--- missing libs"; echo "${MISSING:-none}"
+  echo "--- emulator -version (rc=$EMU_VER_RC)"; echo "$EMU_VER_OUT" | head -n 5
   echo "--- ls ANDROID_AVD_HOME"; ls -la "$ANDROID_AVD_HOME" 2>&1
-  echo "--- emulator -version"; emulator -version 2>&1 | head -5
   echo "--- avds"; emulator -list-avds 2>&1
   echo "--- avdmanager"; avdmanager list avd 2>&1
   echo "--- installed"; sdkmanager --list_installed 2>&1
