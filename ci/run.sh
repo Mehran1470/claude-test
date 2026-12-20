@@ -22,7 +22,7 @@ ls -l /dev/kvm | tee -a "$TL"
 
 log "setup: install emulator + system image $IMG"
 yes | sdkmanager --licenses >/dev/null 2>&1
-sdkmanager "platform-tools" "emulator" "build-tools;35.0.0" "$IMG" > "$OUT/sdkmanager.log" 2>&1
+sdkmanager "platform-tools" "emulator" "build-tools;35.0.0" "platforms;android-${API}" "$IMG" > "$OUT/sdkmanager.log" 2>&1
 echo no | avdmanager create avd -n t -k "$IMG" --force >> "$OUT/sdkmanager.log" 2>&1
 
 log "boot emulator"
@@ -84,7 +84,22 @@ keytool -genkeypair -keystore /tmp/k.jks -storepass android -keypass android \
 shopt -s nullglob
 APKS=(apk/*.apk)
 if [ ${#APKS[@]} -eq 0 ]; then
-  log "NO APK found in apk/ folder - nothing to install (environment check only)"
+  log "no APK in apk/ - generating a 200MB test APK so incremental install is exercised"
+  G=/tmp/gen; rm -rf "$G"; mkdir -p "$G/assets"
+  cat > "$G/AndroidManifest.xml" <<'XML'
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="com.example.incrtest">
+  <application android:label="IncrTest" android:hasCode="false"/>
+</manifest>
+XML
+  ( cd "$G" && \
+    aapt2 link -o base.apk -I "$SDK/platforms/android-${API}/android.jar" \
+      --manifest AndroidManifest.xml --min-sdk-version 24 --target-sdk-version ${API} \
+      && head -c 200000000 /dev/urandom > assets/big.bin \
+      && zip -q -0 base.apk assets/big.bin \
+      && zipalign -f -p 4 base.apk IncrTest.apk ) >> "$OUT/generate-apk.log" 2>&1
+  mkdir -p apk-gen && cp "$G/IncrTest.apk" apk-gen/ 2>/dev/null
+  APKS=(apk-gen/*.apk)
+  [ ${#APKS[@]} -eq 0 ] && log "FAILED to generate test APK, see generate-apk.log"
 fi
 for apk in "${APKS[@]}"; do
   name=$(basename "$apk" .apk)
