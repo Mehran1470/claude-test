@@ -3,7 +3,9 @@
 
 Sources: run.sh steps, logcat (all buffers), kernel log (dmesg), kernel trace
 (exec / setuid / signals / mounts / incfs), and the per-second UID watcher.
-A KEY EVENTS section at the top lists the suspicious moments first.
+An ADB_PERMISSION_AUDIT section (real adb root result, shell/system/app UIDs,
+per-resource access results) comes first, then a KEY EVENTS section lists the
+suspicious moments, then the full timeline.
 """
 import re, sys, os, datetime
 
@@ -83,6 +85,9 @@ KEY_TEXT = re.compile(
     r"incfs.*(error|fail)|Incremental.*(error|fail|crash)", re.I)
 PROC = re.compile(r"system_server|installd|incfs|incremental|vold|Binder", re.I)
 ZERO_ID = re.compile(r"(uid|euid|ruid|suid|fsuid)\w*:\s*(0x0+|0)\b")
+# ADB audit lines that mean "access was NOT fully available" -> surface in KEY EVENTS
+ADB_LIMIT = re.compile(
+    r"\[(DENIED|FAILED|TIMEOUT|PARTIAL|EMPTY|MISSING|ERROR-TEXT)|NOT_GRANTED|ROOT_STATE=UNKNOWN|LIMITATION|NOT EXECUTED")
 
 key = []
 for t, s, x in events:
@@ -97,7 +102,9 @@ for t, s, x in events:
         elif "signal_generate" in x and "sig=9" in x:
             why = "SIGKILL sent"
     elif s in ("LOGCAT", "KERNEL", "RUNSH"):
-        if KEY_TEXT.search(x) or (s == "RUNSH" and re.search(
+        if s == "RUNSH" and x.startswith("ADB_AUDIT") and ADB_LIMIT.search(x):
+            why = "ADB access limitation"
+        elif KEY_TEXT.search(x) or (s == "RUNSH" and re.search(
                 r"NOT RESPONDING|DIED|START|END", x)):
             why = "key message"
     if why:
@@ -109,14 +116,27 @@ truncated = len(body) > MAX_LINES
 if truncated:
     body = body[-MAX_LINES:]
 
+audit = rd("adb-permission-audit.txt")
+
 with open(os.path.join(OUT, "MASTER-TIMELINE.log"), "w") as f:
-    f.write("MASTER TIMELINE (UTC). Sources: RUNSH, LOGCAT, KERNEL, TRACE, UIDWATCH\n")
+    f.write("MASTER TIMELINE (UTC). Sources: RUNSH, LOGCAT, KERNEL, TRACE, UIDWATCH, ADB_PERMISSION_AUDIT\n")
     f.write("TRACE lines show which program was executed (sched_process_exec), UID changes\n")
     f.write("(sys_enter_set*uid), signals (signal_generate) and mounts, per process name/pid.\n")
     f.write("Total events: %d%s\n\n" % (len(events), " (showing last %d)" % MAX_LINES if truncated else ""))
+    f.write("===== ADB_PERMISSION_AUDIT =====\n")
+    f.write("Real access state, read-only checks. No UID, permission, capability or SELinux\n")
+    f.write("setting was changed. Shell UID (2000), system process UIDs (e.g. system_server\n")
+    f.write("1000) and app UIDs (10000+) are reported separately and unmodified.\n")
+    if audit:
+        f.write("\n".join(audit[:800]) + "\n")
+        if len(audit) > 800:
+            f.write("... (%d more audit lines in adb-permission-audit.txt)\n" % (len(audit) - 800))
+    else:
+        f.write("(no audit data: adb-permission-audit.txt is missing or empty - run.sh did not reach the audit)\n")
+    f.write("===== END OF ADB_PERMISSION_AUDIT =====\n\n")
     f.write("===== KEY EVENTS (%d) =====\n" % len(key))
     f.write("\n".join(key[:400]) + "\n\n")
     f.write("===== FULL TIMELINE =====\n")
     f.write("\n".join(body) + "\n")
 
-print("events=%d key=%d truncated=%s" % (len(events), len(key), truncated))
+print("events=%d key=%d truncated=%s audit_lines=%d" % (len(events), len(key), truncated, len(audit)))
