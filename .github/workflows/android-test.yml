@@ -2,35 +2,33 @@ name: Android Test
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['ci/**']
 
 permissions:
   contents: write
 
 jobs:
-  build-and-test:
+  run:
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-
       - uses: android-actions/setup-android@v3
-
-      - name: Build, lint and unit tests
+      - name: Run ci/run.sh
         run: |
           mkdir -p /tmp/out
-          if [ -f gradlew ]; then
-            chmod +x gradlew
-            ./gradlew assembleDebug lintDebug testDebugUnitTest --continue --stacktrace > /tmp/out/build.log 2>&1 || true
+          if [ -f ci/run.sh ]; then
+            bash ci/run.sh > /tmp/out/run.log 2>&1 || true
           else
-            echo "No gradlew found in repo root" > /tmp/out/build.log
+            echo "ci/run.sh not found" > /tmp/out/run.log
           fi
-          find . -name "lint-results-*.txt" -exec cp {} /tmp/out/ \; 2>/dev/null || true
-          find . -name "*.apk" -exec ls -la {} \; > /tmp/out/apk-list.txt 2>/dev/null || true
-
+          cp -r ci/out/* /tmp/out/ 2>/dev/null || true
       - name: Save report to branch reports
         run: |
           git config user.name "claude-test-bot"
@@ -41,6 +39,5 @@ jobs:
           mkdir reports
           cp -r /tmp/out/* reports/
           git add reports
-          git commit -m "Android test report"
+          git commit -m "Report"
           git push -f origin reports
-        
