@@ -1,0 +1,46 @@
+name: Android Test
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - uses: android-actions/setup-android@v3
+
+      - name: Build, lint and unit tests
+        run: |
+          mkdir -p /tmp/out
+          if [ -f gradlew ]; then
+            chmod +x gradlew
+            ./gradlew assembleDebug lintDebug testDebugUnitTest --continue --stacktrace > /tmp/out/build.log 2>&1 || true
+          else
+            echo "No gradlew found in repo root" > /tmp/out/build.log
+          fi
+          find . -name "lint-results-*.txt" -exec cp {} /tmp/out/ \; 2>/dev/null || true
+          find . -name "*.apk" -exec ls -la {} \; > /tmp/out/apk-list.txt 2>/dev/null || true
+
+      - name: Save report to branch reports
+        run: |
+          git config user.name "claude-test-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git checkout --orphan reports
+          git rm -rf . > /dev/null 2>&1 || true
+          git clean -fdx > /dev/null 2>&1 || true
+          mkdir reports
+          cp -r /tmp/out/* reports/
+          git add reports
+          git commit -m "Android test report"
+          git push -f origin reports
+        
