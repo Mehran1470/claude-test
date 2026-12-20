@@ -1,30 +1,31 @@
 #!/usr/bin/env bash
 # Boots an Android emulator (with its own kernel) on the GitHub runner,
 # runs an incremental install, and records everything with timestamps.
+# At the end ci/merge.py merges all sources into ONE file: MASTER-TIMELINE.log
 # The risky part is isolated: if it dies, the script keeps going and always saves logs.
 set +e
 OUT=ci/out
 mkdir -p "$OUT"
 TL="$OUT/timeline.log"
-log() { echo "$(date -u +%H:%M:%S) $*" | tee -a "$TL"; }
+log() { echo "$(date -u +%s.%3N) [RUNSH] $*" | tee -a "$TL"; }
 
 API=35
 IMG="system-images;android-${API};google_apis;x86_64"
 SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
 export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$SDK/build-tools/35.0.0:$PATH"
 
-log "== setup: enable KVM"
+log "setup: enable KVM"
 echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules >/dev/null
 sudo udevadm control --reload-rules
 sudo udevadm trigger --name-match=kvm
 ls -l /dev/kvm | tee -a "$TL"
 
-log "== setup: install emulator + system image $IMG"
+log "setup: install emulator + system image $IMG"
 yes | sdkmanager --licenses >/dev/null 2>&1
 sdkmanager "platform-tools" "emulator" "build-tools;35.0.0" "$IMG" > "$OUT/sdkmanager.log" 2>&1
 echo no | avdmanager create avd -n t -k "$IMG" --force >> "$OUT/sdkmanager.log" 2>&1
 
-log "== boot emulator"
+log "boot emulator"
 nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot \
   -gpu swiftshader_indirect -accel on -memory 4096 -cores 4 > "$OUT/emulator.log" 2>&1 &
 EMU_PID=$!
@@ -43,16 +44,41 @@ adb root >/dev/null 2>&1; sleep 3
   echo "--- incremental props"; adb shell getprop | grep -i incremental
 } > "$OUT/environment.txt" 2>&1
 
+# clock sync point: host epoch + device uptime (used by merge.py to align all sources)
+UP=$(adb shell cat /proc/uptime | awk '{print $1}' | tr -d '\r')
+echo "$(date -u +%s.%N) $UP" > "$OUT/sync.txt"
+
+# kernel tracing: who executed what, uid changes, signals, mounts, incfs events
+adb shell 'sh' <<'EOF' > "$OUT/trace-setup.log" 2>&1
+T=/sys/kernel/tracing
+[ -d $T/events ] || mount -t tracefs nodev $T
+[ -d $T/events ] || T=/sys/kernel/debug/tracing
+echo 0 > $T/tracing_on
+echo > $T/trace
+echo mono > $T/trace_clock
+echo 65536 > $T/buffer_size_kb
+for e in sched/sched_process_exec sched/sched_process_exit signal/signal_generate \
+  syscalls/sys_enter_setuid syscalls/sys_enter_setresuid syscalls/sys_enter_setreuid \
+  syscalls/sys_enter_setfsuid syscalls/sys_enter_setgid syscalls/sys_enter_setresgid \
+  syscalls/sys_enter_capset syscalls/sys_enter_mount syscalls/sys_enter_umount2; do
+  echo 1 > $T/events/$e/enable 2>&1 || echo "cannot enable $e"
+done
+[ -d $T/events/incfs ] && echo 1 > $T/events/incfs/enable
+echo 1 > $T/tracing_on
+echo "tracefs dir: $T"
+EOF
+adb shell 'cat /sys/kernel/tracing/trace_pipe 2>/dev/null || cat /sys/kernel/debug/tracing/trace_pipe' > "$OUT/trace.log" 2>&1 &
+
 # background recorders (all timestamped)
-adb logcat -b all -v threadtime,uid,UTC > "$OUT/logcat.log" 2>&1 &
+adb logcat -b all -v threadtime,uid,UTC,year > "$OUT/logcat.log" 2>&1 &
 adb shell dmesg -w > "$OUT/dmesg.log" 2>&1 &
 ( while true; do
-    echo "== $(date -u +%H:%M:%S.%N | cut -c1-12)"
+    echo "== $(date -u +%s.%3N)"
     adb shell 'ps -A -o PID,UID,USER,NAME | grep -E "system_server|installd|incfs|incremental|vold"' 2>&1
     sleep 1
   done ) > "$OUT/uid-watch.log" 2>&1 &
 
-log "== incremental install tests"
+log "incremental install tests"
 keytool -genkeypair -keystore /tmp/k.jks -storepass android -keypass android \
   -alias a -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=test" >/dev/null 2>&1
 shopt -s nullglob
@@ -62,12 +88,12 @@ if [ ${#APKS[@]} -eq 0 ]; then
 fi
 for apk in "${APKS[@]}"; do
   name=$(basename "$apk" .apk)
-  log "-- signing $name (v2+v4)"
+  log "signing $name (v2+v4)"
   apksigner sign --ks /tmp/k.jks --ks-pass pass:android --v4-signing-enabled true \
     --out "/tmp/$name-signed.apk" "$apk" >> "$OUT/install-$name.log" 2>&1
-  log "-- adb install --incremental $name"
+  log "START adb install --incremental $name"
   timeout 600 adb install --incremental -r "/tmp/$name-signed.apk" >> "$OUT/install-$name.log" 2>&1
-  log "install exit code: $?"
+  log "END install $name, exit code: $?"
   sleep 5
   if timeout 20 adb shell echo alive >/dev/null 2>&1; then
     log "device still alive after $name"
@@ -77,15 +103,20 @@ for apk in "${APKS[@]}"; do
   kill -0 "$EMU_PID" 2>/dev/null && log "emulator process alive" || log "EMULATOR PROCESS DIED"
 done
 
-log "== collect crash evidence"
+log "collect crash evidence"
 adb logcat -b crash -d > "$OUT/crash-buffer.log" 2>&1
 adb shell dmesg > "$OUT/dmesg-final.log" 2>&1
 adb pull /data/tombstones "$OUT/tombstones" >/dev/null 2>&1
 adb shell dumpsys dropbox --print > "$OUT/dropbox.log" 2>&1
-pkill -f "adb logcat"; pkill -f "dmesg -w"
+sleep 2
+pkill -f "adb logcat"; pkill -f "dmesg -w"; pkill -f trace_pipe
+
+log "merging into MASTER-TIMELINE.log"
+python3 ci/merge.py "$OUT" > "$OUT/merge-output.txt" 2>&1
+
 for f in "$OUT"/*.log; do
-  [ "$(stat -c %s "$f")" -gt 5000000 ] && tail -c 5000000 "$f" > "$f.tmp" && mv "$f.tmp" "$f"
+  [ "$(stat -c %s "$f")" -gt 8000000 ] && tail -c 8000000 "$f" > "$f.tmp" && mv "$f.tmp" "$f"
 done
-log "== done"
+log "done"
 kill "$EMU_PID" 2>/dev/null
 exit 0
