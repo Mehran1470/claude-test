@@ -4,15 +4,57 @@
 # At the end ci/merge.py merges all sources into ONE file: MASTER-TIMELINE.log
 # Safety: a watchdog stops everything after 25 minutes and partial logs are
 # copied to /tmp/out after every step, so a report is ALWAYS saved.
+#
+# EXIT CODE (the workflow must NOT swallow it):
+#   0 = every test that was defined really ran and passed
+#   1 = at least one test ran and FAILED
+#   2 = environment/emulator failure: tests could not run (INFRA_FAIL / NOT_RUN)
+#   3 = interrupted (25-minute watchdog or cancel)
+# Every test is listed in ci/out/test-results.txt and in the TEST_RESULTS
+# section of MASTER-TIMELINE.log with its real status.
 set +e
 OUT=ci/out
 mkdir -p "$OUT" /tmp/out
 TL="$OUT/timeline.log"
 AUDIT="$OUT/adb-permission-audit.txt"   # becomes the ADB_PERMISSION_AUDIT section of MASTER-TIMELINE.log
+RESULTS="$OUT/test-results.txt"         # becomes the TEST_RESULTS section of MASTER-TIMELINE.log
 : > "$AUDIT"
+: > "$RESULTS"
 ROOT_STATE="UNKNOWN"
+INFRA_FAILS=0; TEST_FAILS=0; TESTS_RUN=0; INTERRUPTED=0; EXIT_CODE=0
 sync_out() { cp -r "$OUT"/. /tmp/out/ 2>/dev/null; }
 log() { echo "$(date -u +%s.%3N) [RUNSH] $*" | tee -a "$TL"; sync_out; }
+
+# ---------------------------------------------------------------------------
+# Test result bookkeeping. Statuses:
+#   PASS        test ran and passed
+#   FAIL        test ran and failed
+#   INFRA_FAIL  environment broke, so the test could NOT run / be trusted
+#   NOT_RUN     skipped because an earlier required step failed (reason given)
+#   INFO        informational step (not a pass/fail test)
+# ---------------------------------------------------------------------------
+result() { # NAME STATUS DETAIL
+  printf '%s\t%s\t%s\n' "$1" "$2" "$3" >> "$RESULTS"
+  case "$2" in
+    INFRA_FAIL) INFRA_FAILS=$((INFRA_FAILS+1)) ;;
+    FAIL)       TEST_FAILS=$((TEST_FAILS+1)) ;;
+  esac
+  case "$1:$2" in install:*:PASS|install:*:FAIL) TESTS_RUN=$((TESTS_RUN+1)) ;; esac
+  log "TEST_RESULT [$2] $1 - $3"
+}
+compute_exit() {
+  if [ "$INTERRUPTED" = 1 ]; then EXIT_CODE=3
+  elif [ "$INFRA_FAILS" -gt 0 ]; then EXIT_CODE=2
+  elif [ "$TEST_FAILS" -gt 0 ]; then EXIT_CODE=1
+  elif [ "$TESTS_RUN" -eq 0 ]; then EXIT_CODE=2   # nothing really ran = NOT a success
+  else EXIT_CODE=0; fi
+}
+test_summary() {
+  log "==== TEST SUMMARY (which test really ran, which failed) ===="
+  while IFS=$'\t' read -r n s d; do log "  [$s] $n - $d"; done < "$RESULTS"
+  log "install tests executed: $TESTS_RUN, failed tests: $TEST_FAILS, environment failures: $INFRA_FAILS"
+  log "exit code: $EXIT_CODE (0=all passed, 1=test failed, 2=environment failure or nothing ran, 3=interrupted)"
+}
 
 # ---------------------------------------------------------------------------
 # ADB permission audit helpers. READ-ONLY: nothing here changes any UID,
@@ -163,6 +205,18 @@ API=35
 IMG="system-images;android-${API};google_apis;x86_64"
 SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
 export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$SDK/emulator:$SDK/build-tools/35.0.0:$PATH"
+
+# ONE fixed Android home for avdmanager, emulator and adb.
+# Root cause of "Unknown AVD name [t]": avdmanager created the AVD in
+# $HOME/.config/.android/avd, while the emulator only searches
+# $ANDROID_AVD_HOME, $ANDROID_SDK_HOME/avd and $HOME/.android/avd.
+# Setting ANDROID_AVD_HOME explicitly makes both tools use the same directory.
+export ANDROID_USER_HOME="$HOME/.android"
+export ANDROID_AVD_HOME="$ANDROID_USER_HOME/avd"
+export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
+mkdir -p "$ANDROID_AVD_HOME"
+log "android env: HOME=$HOME XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-<unset>} ANDROID_USER_HOME=$ANDROID_USER_HOME ANDROID_AVD_HOME=$ANDROID_AVD_HOME ANDROID_EMULATOR_HOME=$ANDROID_EMULATOR_HOME ANDROID_SDK_HOME=${ANDROID_SDK_HOME:-<unset>} SDK=$SDK"
+
 EMU_PID=""; WATCH_PID=""; WD=""; FINALIZED=""
 
 finalize() {
@@ -179,6 +233,9 @@ finalize() {
   [ -n "$WATCH_PID" ] && kill "$WATCH_PID" 2>/dev/null
   alog "[id at finalize] $(timeout 15 adb shell id 2>&1 | flat)"
   audit_collection_results
+  [ "$INTERRUPTED" = 1 ] && result run_completion INFRA_FAIL "interrupted by the 25-minute watchdog or a cancel"
+  compute_exit
+  test_summary
   log "merging into MASTER-TIMELINE.log"
   timeout 120 python3 ci/merge.py "$OUT" > "$OUT/merge-output.txt" 2>&1
   for f in "$OUT"/*.log; do
@@ -190,7 +247,7 @@ finalize() {
   adb kill-server >/dev/null 2>&1
   [ -n "$WD" ] && kill "$WD" 2>/dev/null
 }
-trap 'log "TERM/INT received (watchdog or cancel)"; finalize; exit 0' TERM INT
+trap 'INTERRUPTED=1; log "TERM/INT received (watchdog or cancel)"; finalize; compute_exit; exit "$EXIT_CODE"' TERM INT
 
 # watchdog: stop after 25 minutes no matter what
 ( sleep 1500; kill -TERM $$ ) >/dev/null 2>&1 &
@@ -207,8 +264,53 @@ adb start-server >/dev/null 2>&1 </dev/null
 log "setup: install emulator + system image $IMG"
 yes | sdkmanager --licenses >/dev/null 2>&1
 sdkmanager "platform-tools" "emulator" "build-tools;35.0.0" "platforms;android-${API}" "$IMG" > "$OUT/sdkmanager.log" 2>&1
+# Root cause #2 (from diagnostics.txt): qemu failed with
+# "libpulse.so.0: cannot open shared object file", so the emulator could not
+# start even with a correct AVD. Install it, then verify below.
+log "setup: emulator runtime libraries (libpulse0)"
+{ sudo apt-get update -qq; sudo apt-get install -y -qq libpulse0; } > "$OUT/apt.log" 2>&1
+log "apt exit code: $? (see apt.log)"
 echo no | avdmanager create avd -n t -k "$IMG" --force >> "$OUT/sdkmanager.log" 2>&1
+log "avdmanager create exit code: $?"
+
+# ---- verify setup for real (no assumptions) --------------------------------
+SETUP_OK=1
+MISSING=""
+for b in "$SDK/emulator/emulator" "$SDK/emulator/qemu/linux-x86_64/qemu-system-x86_64"; do
+  if [ ! -x "$b" ]; then MISSING="$MISSING binary-missing:$b"
+  else MISSING="$MISSING $(ldd "$b" 2>&1 | grep 'not found' | tr -s ' \t\n' ' ')"; fi
+done
+MISSING=$(echo "$MISSING" | sed 's/^ *//; s/ *$//')
+if [ -z "$MISSING" ]; then
+  result emulator_runtime PASS "all shared libraries of emulator and qemu resolved"
+else
+  result emulator_runtime INFRA_FAIL "missing: $MISSING"
+  SETUP_OK=0
+fi
+
+if [ -f "$ANDROID_AVD_HOME/t.ini" ] && [ -d "$ANDROID_AVD_HOME/t.avd" ]; then AVD_FILES=1; else AVD_FILES=0; fi
+if [ -z "$MISSING" ]; then
+  LISTED=$(timeout 60 emulator -list-avds 2>&1)
+  if [ "$AVD_FILES" = 1 ] && echo "$LISTED" | grep -qx t; then
+    result avd_setup PASS "t.ini + t.avd in ANDROID_AVD_HOME=$ANDROID_AVD_HOME and 'emulator -list-avds' lists t"
+  else
+    result avd_setup INFRA_FAIL "files_in_ANDROID_AVD_HOME=$AVD_FILES, emulator -list-avds said: $(echo "$LISTED" | tr '\n' ' ')"
+    log "where is t.ini? $(find "$HOME" -maxdepth 6 -name t.ini 2>/dev/null | tr '\n' ' ')"
+    SETUP_OK=0
+  fi
+else
+  if [ "$AVD_FILES" = 1 ]; then
+    result avd_setup INFRA_FAIL "files exist in $ANDROID_AVD_HOME but 'emulator -list-avds' was not checked (emulator cannot start, see emulator_runtime)"
+  else
+    result avd_setup INFRA_FAIL "t.ini/t.avd NOT in $ANDROID_AVD_HOME; found elsewhere: $(find "$HOME" -maxdepth 6 -name t.ini 2>/dev/null | tr '\n' ' ')"
+  fi
+  SETUP_OK=0
+fi
+
 {
+  echo "--- env"; env | grep -E '^(HOME|XDG_|ANDROID_)' | sort
+  echo "--- missing libs"; echo "${MISSING:-none}"
+  echo "--- ls ANDROID_AVD_HOME"; ls -la "$ANDROID_AVD_HOME" 2>&1
   echo "--- emulator -version"; emulator -version 2>&1 | head -5
   echo "--- avds"; emulator -list-avds 2>&1
   echo "--- avdmanager"; avdmanager list avd 2>&1
@@ -217,27 +319,41 @@ echo no | avdmanager create avd -n t -k "$IMG" --force >> "$OUT/sdkmanager.log" 
 } > "$OUT/diagnostics.txt" 2>&1
 sync_out
 
-log "boot emulator"
-nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
-  -gpu swiftshader_indirect -accel on -memory 4096 -cores 4 > "$OUT/emulator.log" 2>&1 </dev/null &
-EMU_PID=$!
-BOOT=0
-for i in $(seq 1 110); do
-  if ! kill -0 "$EMU_PID" 2>/dev/null; then
-    log "EMULATOR EXITED EARLY"
-    tail -60 "$OUT/emulator.log" | while IFS= read -r l; do log "emulator.log> $l"; done
-    break
+BOOT=0; BOOT_WHY=""
+if [ "$SETUP_OK" = "1" ]; then
+  log "boot emulator"
+  nohup emulator -avd t -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics \
+    -gpu swiftshader_indirect -accel on -memory 4096 -cores 4 > "$OUT/emulator.log" 2>&1 </dev/null &
+  EMU_PID=$!
+  BOOT_WHY="sys.boot_completed not 1 after $((110*4)) seconds"
+  for i in $(seq 1 110); do
+    if ! kill -0 "$EMU_PID" 2>/dev/null; then
+      log "EMULATOR EXITED EARLY"
+      tail -60 "$OUT/emulator.log" | while IFS= read -r l; do log "emulator.log> $l"; done
+      BOOT_WHY="emulator process exited early, last line: $(tail -n 1 "$OUT/emulator.log")"
+      break
+    fi
+    if [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then BOOT=1; BOOT_WHY=""; break; fi
+    sleep 4
+  done
+  log "boot_completed=$BOOT"
+  if [ "$BOOT" = "1" ]; then
+    result emulator_boot PASS "sys.boot_completed=1 (poll $i of 110)"
+  else
+    result emulator_boot INFRA_FAIL "$BOOT_WHY"
   fi
-  if [ "$(timeout 10 adb shell getprop sys.boot_completed 2>/dev/null | tr -d '\r')" = "1" ]; then BOOT=1; break; fi
-  sleep 4
-done
-log "boot_completed=$BOOT"
+else
+  BOOT_WHY="setup verification failed (see emulator_runtime / avd_setup)"
+  log "boot_completed=0 (emulator not started: $BOOT_WHY)"
+  result emulator_boot NOT_RUN "$BOOT_WHY"
+fi
 
 run_tests() {
   # Real ADB permission audit: records `adb root` result, `adb shell id` before/after,
   # system_server/installd/adbd UID/GID/groups, per-resource access. Never gates the tests:
   # if root is not granted, the non-root tests below still run and the limitation is reported.
   adb_permission_audit
+  result adb_permission_audit INFO "ROOT_STATE=$ROOT_STATE (see ADB_PERMISSION_AUDIT; informational, not pass/fail)"
   {
     echo "--- root state (from audit)"; echo "ROOT_STATE=$ROOT_STATE"
     echo "--- uname"; timeout 10 adb shell uname -a
@@ -300,23 +416,40 @@ XML
         && zipalign -f -p 4 base.apk IncrTest.apk ) >> "$OUT/generate-apk.log" 2>&1
     mkdir -p apk-gen && cp "$G/IncrTest.apk" apk-gen/ 2>/dev/null
     APKS=(apk-gen/*.apk)
-    [ ${#APKS[@]} -eq 0 ] && log "FAILED to generate test APK, see generate-apk.log"
+  fi
+  if [ ${#APKS[@]} -eq 0 ]; then
+    log "FAILED to generate test APK, see generate-apk.log"
+    result install_tests INFRA_FAIL "no APK in apk/ and test APK generation failed (see generate-apk.log)"
   fi
   for apk in "${APKS[@]}"; do
     name=$(basename "$apk" .apk)
     log "signing $name (v2+v4)"
     apksigner sign --ks /tmp/k.jks --ks-pass pass:android --v4-signing-enabled true \
       --out "/tmp/$name-signed.apk" "$apk" >> "$OUT/install-$name.log" 2>&1
+    SIGN_RC=$?
+    if [ $SIGN_RC -ne 0 ] || [ ! -f "/tmp/$name-signed.apk" ]; then
+      result "install:$name" INFRA_FAIL "apksigner failed (rc=$SIGN_RC), install not attempted (see install-$name.log)"
+      continue
+    fi
     log "START adb install --incremental $name"
     timeout 600 adb install --incremental -r "/tmp/$name-signed.apk" >> "$OUT/install-$name.log" 2>&1
-    log "END install $name, exit code: $?"
+    INST_RC=$?
+    log "END install $name, exit code: $INST_RC"
     sleep 5
+    ALIVE=1
     if timeout 20 adb shell echo alive >/dev/null 2>&1; then
       log "device still alive after $name"
     else
+      ALIVE=0
       log "DEVICE NOT RESPONDING after $name"
     fi
-    kill -0 "$EMU_PID" 2>/dev/null && log "emulator process alive" || log "EMULATOR PROCESS DIED"
+    EMU_ALIVE=1
+    if kill -0 "$EMU_PID" 2>/dev/null; then log "emulator process alive"; else EMU_ALIVE=0; log "EMULATOR PROCESS DIED"; fi
+    if [ $INST_RC -eq 0 ] && grep -q '^Success' "$OUT/install-$name.log" && [ $ALIVE -eq 1 ] && [ $EMU_ALIVE -eq 1 ]; then
+      result "install:$name" PASS "adb install --incremental rc=0 with Success; device and emulator alive afterwards"
+    else
+      result "install:$name" FAIL "install rc=$INST_RC (124=timeout), Success_in_log=$(grep -c '^Success' "$OUT/install-$name.log"), device_alive=$ALIVE, emulator_alive=$EMU_ALIVE"
+    fi
   done
   # app UIDs after install (the installed test package gets its own u0_aNNN UID)
   alog "== 8. App UIDs and shell identity after the install tests"
@@ -327,9 +460,11 @@ XML
 if [ "$BOOT" = "1" ]; then
   run_tests
 else
-  log "emulator did not boot - skipping install tests (see emulator.log and diagnostics.txt)"
+  log "emulator did not boot - install tests NOT RUN (see emulator.log and diagnostics.txt)"
+  result install_tests NOT_RUN "emulator not booted: $BOOT_WHY"
+  result adb_permission_audit NOT_RUN "emulator not booted: $BOOT_WHY"
   alog "ADB_PERMISSION_AUDIT NOT EXECUTED: emulator did not boot (boot_completed=0), so no real ADB permission data exists"
 fi
 
 finalize
-exit 0
+exit "$EXIT_CODE"
