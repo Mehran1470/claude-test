@@ -19,7 +19,6 @@ jobs:
         with:
           distribution: temurin
           java-version: 17
-      - uses: android-actions/setup-android@v3
       - name: Run ci/run.sh
         run: |
           mkdir -p /tmp/out
