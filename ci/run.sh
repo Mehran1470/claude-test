@@ -8,8 +8,156 @@ set +e
 OUT=ci/out
 mkdir -p "$OUT" /tmp/out
 TL="$OUT/timeline.log"
+AUDIT="$OUT/adb-permission-audit.txt"   # becomes the ADB_PERMISSION_AUDIT section of MASTER-TIMELINE.log
+: > "$AUDIT"
+ROOT_STATE="UNKNOWN"
 sync_out() { cp -r "$OUT"/. /tmp/out/ 2>/dev/null; }
 log() { echo "$(date -u +%s.%3N) [RUNSH] $*" | tee -a "$TL"; sync_out; }
+
+# ---------------------------------------------------------------------------
+# ADB permission audit helpers. READ-ONLY: nothing here changes any UID,
+# permission, capability or SELinux state. Every result (success OR failure)
+# is written to $AUDIT and to the timeline; no error output is discarded.
+# ---------------------------------------------------------------------------
+flat() { tr '\r\n' '  '; }
+alog() { echo "$(date -u +%T) $*" >> "$AUDIT"; log "ADB_AUDIT $*"; }
+
+# hd N CMD -> device-side command string: run CMD (stderr merged), print the
+# first N lines, and exit with CMD's REAL exit code (a plain pipe would hide it).
+hd() { printf 'o=$(%s 2>&1); r=$?; echo "$o" | head -n %s; exit $r' "$2" "$1"; }
+
+# probe LABEL DEVICE_CMD -> classify by the device command's exit code/output.
+probe() {
+  local label="$1" cmd="$2" out rc status
+  out=$(timeout 30 adb shell "$cmd" 2>&1); rc=$?
+  if [ $rc -eq 0 ]; then
+    status=OK
+    echo "$out" | grep -qiE 'permission denied|operation not permitted' && status="PARTIAL(denied text in output)"
+  elif [ $rc -eq 124 ]; then
+    status=TIMEOUT
+  elif echo "$out" | grep -qiE 'permission denied|operation not permitted|not permitted|access denied|not writable'; then
+    status=DENIED
+  else
+    status="FAILED(rc=$rc)"
+  fi
+  alog "[$status] $label"
+  {
+    echo "    cmd: $cmd"
+    if [ -n "$out" ]; then echo "$out" | head -n 8 | sed 's/^/    | /'; else echo "    | (no output)"; fi
+  } >> "$AUDIT"
+}
+
+audit_app_uids() {
+  alog "--- APP UIDs ($1): app UIDs are per-package (u0_aNNN = 10000+NNN), separate from shell (2000) and system (1000)"
+  probe "UIDs of shell/system/installer packages" \
+    'o=$(cmd package list packages -U 2>&1); r=$?; echo "$o" | grep -E "package:(android|com.android.shell|com.android.packageinstaller|com.google.android.packageinstaller|com.android.permissioncontroller|com.google.android.permissioncontroller) "; exit $r'
+  probe "UIDs of third-party packages (e.g. the APK under test)" \
+    'o=$(cmd package list packages -3 -U 2>&1); r=$?; echo "$o" | head -n 10; exit $r'
+}
+
+adb_permission_audit() {
+  local pre pre_rc post post_rc i
+  alog "== 1. IDENTITY BEFORE adb root (the real unprivileged shell)"
+  pre=$(timeout 15 adb shell id 2>&1); pre_rc=$?
+  alog "[id before adb root] rc=$pre_rc $(echo "$pre" | flat)"
+  alog "[id shell - name lookup, reference UID of the shell user] $(timeout 15 adb shell id shell 2>&1 | flat)"
+
+  alog "== 2. adb root attempt (result is recorded, not discarded)"
+  ROOT_OUT=$(timeout 20 adb root 2>&1); ROOT_RC=$?
+  alog "[adb root] rc=$ROOT_RC output: $(echo "$ROOT_OUT" | flat)"
+  timeout 30 adb wait-for-device 2>&1; alog "[adb wait-for-device] rc=$?"
+  sleep 3
+  post=""; post_rc=1
+  for i in 1 2 3 4 5 6 7 8 9 10; do
+    post=$(timeout 15 adb shell id 2>&1); post_rc=$?
+    [ $post_rc -eq 0 ] && break
+    sleep 2
+  done
+  alog "[id after adb root] rc=$post_rc $(echo "$post" | flat)"
+  case "$post" in
+    uid=0\(root\)*) ROOT_STATE=GRANTED ;;
+    uid=*)          ROOT_STATE=NOT_GRANTED ;;
+    *)              ROOT_STATE=UNKNOWN ;;
+  esac
+  alog "ROOT_STATE=$ROOT_STATE (judged ONLY by the real 'adb shell id' after adb root)"
+  case "$ROOT_STATE" in
+    NOT_GRANTED) alog "LIMITATION: adbd is NOT running as root on this emulator image. Tests that do not need root still run; every access below shows what the unprivileged shell really could or could not do. No UID/permission/SELinux change was attempted." ;;
+    UNKNOWN)     alog "LIMITATION: could not determine the shell identity after adb root (see rc/output above). Tests continue; results below are what actually happened." ;;
+  esac
+
+  alog "== 3. Security state (read only)"
+  probe "SELinux mode (getenforce)" 'getenforce'
+  probe "build flags" 'echo "ro.build.type=$(getprop ro.build.type) ro.debuggable=$(getprop ro.debuggable) ro.secure=$(getprop ro.secure) ro.adb.secure=$(getprop ro.adb.secure)"'
+
+  alog "== 4. Process identities: system_server / installd / adbd (real values from /proc/PID/status)"
+  timeout 30 adb shell sh > "$OUT/adb-audit-procs.txt" 2>&1 <<'PROCS_EOF'
+for n in system_server installd adbd; do
+  pids=$(pidof $n 2>&1)
+  case "$pids" in
+    "") echo "PROC_SUMMARY name=$n pid=NONE | pidof returned nothing (not running, or not visible to this caller)"; continue ;;
+    *[!0-9\ ]*) echo "PROC_SUMMARY name=$n pid=ERROR | pidof said: $pids"; continue ;;
+  esac
+  for pid in $pids; do
+    u=$(grep '^Uid:' /proc/$pid/status 2>&1)
+    g=$(grep '^Gid:' /proc/$pid/status 2>&1)
+    gr=$(grep '^Groups:' /proc/$pid/status 2>&1)
+    c=$(cat /proc/$pid/attr/current 2>&1)
+    echo "PROC_SUMMARY name=$n pid=$pid | $u | $g | $gr | selinux=$c"
+  done
+done
+echo "--- ps (PID UID GID USER GROUP LABEL NAME)"
+o=$(ps -A -o PID,UID,GID,USER,GROUP,LABEL,NAME 2>&1); r=$?
+echo "ps rc=$r, total lines visible to this caller: $(echo "$o" | wc -l)"
+[ $r -ne 0 ] && echo "$o" | head -n 3
+echo "$o" | grep -E 'PID|system_server|installd|adbd'
+PROCS_EOF
+  alog "[process identity script] rc=$?"
+  grep '^PROC_SUMMARY' "$OUT/adb-audit-procs.txt" | while IFS= read -r l; do alog "$l"; done
+  { echo "    --- full output of the process identity script:"; sed 's/^/    | /' "$OUT/adb-audit-procs.txt"; } >> "$AUDIT"
+
+  alog "== 5. Diagnostic resources, one by one (exit code of each real access attempt)"
+  probe "dmesg read" "$(hd 2 'dmesg')"
+  probe "dmesg_restrict sysctl" 'cat /proc/sys/kernel/dmesg_restrict'
+  probe "kptr_restrict sysctl" 'cat /proc/sys/kernel/kptr_restrict'
+  probe "perf_event_paranoid sysctl" 'cat /proc/sys/kernel/perf_event_paranoid'
+  probe "tracefs mount entry" 'grep tracefs /proc/mounts'
+  for d in /sys/kernel/tracing /sys/kernel/debug/tracing; do
+    probe "tracefs read tracing_on ($d)" "cat $d/tracing_on"
+    probe "tracefs list events ($d)" "$(hd 3 "ls $d/events")"
+    probe "tracefs write access trace_marker ($d)" "[ -e $d/trace_marker ] || { echo 'path missing'; exit 3; }; [ -w $d/trace_marker ] && echo writable || { echo 'exists but not writable'; exit 13; }"
+  done
+  probe "tombstones dir metadata (/data/tombstones)" 'ls -ld /data/tombstones'
+  probe "tombstones dir listing (/data/tombstones)" "$(hd 5 'ls -l /data/tombstones')"
+  probe "ANR dir listing (/data/anr)" "$(hd 5 'ls -l /data/anr')"
+  probe "dropbox via dumpsys" "$(hd 3 'dumpsys dropbox')"
+  probe "logcat crash buffer" "$(hd 3 'logcat -b crash -d -t 3')"
+  probe "logcat all buffers" "$(hd 3 'logcat -b all -d -t 3')"
+  probe "/data/system listing" "$(hd 3 'ls /data/system')"
+  probe "/proc/1/status read" "$(hd 3 'cat /proc/1/status')"
+  probe "write to /data/local/tmp" 'touch /data/local/tmp/.audit_w && rm -f /data/local/tmp/.audit_w && echo writable'
+
+  alog "== 6. App UIDs before the install tests"
+  audit_app_uids "before install tests"
+  alog "ADB_PERMISSION_AUDIT main checks complete"
+}
+
+# Called from finalize(): reports what each collector really produced, so a
+# denied/empty source is visible instead of silently missing from the timeline.
+audit_collection_results() {
+  local f p n e lines
+  alog "== 7. Collection results (files written by watchers/collectors)"
+  for f in trace-setup.log trace.log dmesg.log logcat.log uid-watch.log dmesg-final.log crash-buffer.log dropbox.log tombstones-pull.log; do
+    p="$OUT/$f"
+    if [ ! -e "$p" ]; then alog "[MISSING] $f (never created)"; continue; fi
+    n=$(wc -l < "$p")
+    lines=5; [ "$f" = "trace-setup.log" ] && lines=1000
+    e=$(head -n $lines "$p" | grep -m1 -iE 'permission denied|not permitted|cannot open|cannot enable|no such file|not found|adb: error|error:|inaccessible')
+    if [ ! -s "$p" ]; then alog "[EMPTY] $f"
+    elif [ -n "$e" ]; then alog "[ERROR-TEXT] $f ($n lines): $e"
+    else alog "[COLLECTED] $f ($n lines)"; fi
+  done
+  alog "[tombstones pulled] $(find "$OUT/tombstones" -type f 2>/dev/null | wc -l) file(s)"
+}
 
 API=35
 IMG="system-images;android-${API};google_apis;x86_64"
@@ -23,11 +171,14 @@ finalize() {
   log "collect crash evidence"
   timeout 30 adb logcat -b crash -d > "$OUT/crash-buffer.log" 2>&1
   timeout 30 adb shell dmesg > "$OUT/dmesg-final.log" 2>&1
-  timeout 60 adb pull /data/tombstones "$OUT/tombstones" >/dev/null 2>&1
+  timeout 60 adb pull /data/tombstones "$OUT/tombstones" > "$OUT/tombstones-pull.log" 2>&1
+  echo "adb pull exit code: $?" >> "$OUT/tombstones-pull.log"
   timeout 60 adb shell dumpsys dropbox --print > "$OUT/dropbox.log" 2>&1
   sleep 2
   pkill -f "adb logcat"; pkill -f "dmesg -w"; pkill -f trace_pipe
   [ -n "$WATCH_PID" ] && kill "$WATCH_PID" 2>/dev/null
+  alog "[id at finalize] $(timeout 15 adb shell id 2>&1 | flat)"
+  audit_collection_results
   log "merging into MASTER-TIMELINE.log"
   timeout 120 python3 ci/merge.py "$OUT" > "$OUT/merge-output.txt" 2>&1
   for f in "$OUT"/*.log; do
@@ -83,8 +234,12 @@ done
 log "boot_completed=$BOOT"
 
 run_tests() {
-  timeout 20 adb root >/dev/null 2>&1; sleep 3
+  # Real ADB permission audit: records `adb root` result, `adb shell id` before/after,
+  # system_server/installd/adbd UID/GID/groups, per-resource access. Never gates the tests:
+  # if root is not granted, the non-root tests below still run and the limitation is reported.
+  adb_permission_audit
   {
+    echo "--- root state (from audit)"; echo "ROOT_STATE=$ROOT_STATE"
     echo "--- uname"; timeout 10 adb shell uname -a
     echo "--- android"; timeout 10 adb shell getprop ro.build.fingerprint
     echo "--- incfs in kernel"; timeout 10 adb shell 'grep -i incfs /proc/filesystems'
@@ -163,12 +318,17 @@ XML
     fi
     kill -0 "$EMU_PID" 2>/dev/null && log "emulator process alive" || log "EMULATOR PROCESS DIED"
   done
+  # app UIDs after install (the installed test package gets its own u0_aNNN UID)
+  alog "== 8. App UIDs and shell identity after the install tests"
+  alog "[id after install tests] $(timeout 15 adb shell id 2>&1 | flat)"
+  audit_app_uids "after install tests"
 }
 
 if [ "$BOOT" = "1" ]; then
   run_tests
 else
   log "emulator did not boot - skipping install tests (see emulator.log and diagnostics.txt)"
+  alog "ADB_PERMISSION_AUDIT NOT EXECUTED: emulator did not boot (boot_completed=0), so no real ADB permission data exists"
 fi
 
 finalize
