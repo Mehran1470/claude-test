@@ -188,7 +188,7 @@ PROCS_EOF
 audit_collection_results() {
   local f p n e lines
   alog "== 7. Collection results (files written by watchers/collectors)"
-  for f in trace-setup.log trace.log dmesg.log logcat.log uid-watch.log dmesg-final.log crash-buffer.log dropbox.log tombstones-pull.log; do
+  for f in trace-setup.log trace.log dmesg.log logcat.log uid-watch.log dmesg-final.log crash-buffer.log dropbox.log tombstones-pull.log uid-transitions.log; do
     p="$OUT/$f"
     if [ ! -e "$p" ]; then alog "[MISSING] $f (never created)"; continue; fi
     n=$(wc -l < "$p")
@@ -217,7 +217,7 @@ export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
 mkdir -p "$ANDROID_AVD_HOME"
 log "android env: HOME=$HOME XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-<unset>} ANDROID_USER_HOME=$ANDROID_USER_HOME ANDROID_AVD_HOME=$ANDROID_AVD_HOME ANDROID_EMULATOR_HOME=$ANDROID_EMULATOR_HOME ANDROID_SDK_HOME=${ANDROID_SDK_HOME:-<unset>} SDK=$SDK"
 
-EMU_PID=""; WATCH_PID=""; WD=""; FINALIZED=""
+EMU_PID=""; WATCH_PID=""; UIDW_PID=""; WD=""; FINALIZED=""
 
 finalize() {
   [ -n "$FINALIZED" ] && return
@@ -231,8 +231,11 @@ finalize() {
   sleep 2
   pkill -f "adb logcat"; pkill -f "dmesg -w"; pkill -f trace_pipe
   [ -n "$WATCH_PID" ] && kill "$WATCH_PID" 2>/dev/null
+  [ -n "$UIDW_PID" ] && kill "$UIDW_PID" 2>/dev/null
   alog "[id at finalize] $(timeout 15 adb shell id 2>&1 | flat)"
   audit_collection_results
+  grep -E 'sys_enter: NR (105|113|117|122|126) ' "$OUT/trace.log" 2>/dev/null | head -n 3000 > "$OUT/uid-syscalls.log"
+  result defex_sim INFO "uid1000->0 events in uid-transitions.log: $(grep -c 'DEFEX_SIM' "$OUT/uid-transitions.log" 2>/dev/null); setuid-family syscalls traced: $(wc -l < "$OUT/uid-syscalls.log") (uid-syscalls.log), with arg 0: $(grep -cE 'NR (105|113|117|122) \(0,' "$OUT/uid-syscalls.log"). NOTE: observe-only, adbd is root here so the install runs as uid 0, not shell"
   [ "$INTERRUPTED" = 1 ] && result run_completion INFRA_FAIL "interrupted by the 25-minute watchdog or a cancel"
   compute_exit
   test_summary
@@ -375,12 +378,18 @@ echo 0 > $T/tracing_on
 echo > $T/trace
 echo mono > $T/trace_clock
 echo 65536 > $T/buffer_size_kb
-for e in sched/sched_process_exec sched/sched_process_exit signal/signal_generate \
-  syscalls/sys_enter_setuid syscalls/sys_enter_setresuid syscalls/sys_enter_setreuid \
-  syscalls/sys_enter_setfsuid syscalls/sys_enter_setgid syscalls/sys_enter_setresgid \
-  syscalls/sys_enter_capset syscalls/sys_enter_mount syscalls/sys_enter_umount2; do
+for e in sched/sched_process_exec sched/sched_process_exit signal/signal_generate; do
   echo 1 > $T/events/$e/enable 2>&1 || echo "cannot enable $e"
 done
+# This emulator kernel has NO syscalls/sys_enter_* events (seen in trace-setup.log), so UID-changing
+# syscalls were never traced. Use raw_syscalls with an id filter (x86_64: setuid=105 setreuid=113
+# setresuid=117 setfsuid=122 capset=126). Arguments are printed, so setuid(0) shows as "NR 105 (0,".
+if [ -d $T/events/raw_syscalls/sys_enter ]; then
+  echo 'id==105||id==113||id==117||id==122||id==126' > $T/events/raw_syscalls/sys_enter/filter 2>&1 || echo "cannot set raw_syscalls filter"
+  echo 1 > $T/events/raw_syscalls/sys_enter/enable 2>&1 && echo "raw_syscalls UID filter enabled" || echo "cannot enable raw_syscalls"
+else
+  echo "raw_syscalls tracepoint not available in this kernel"
+fi
 [ -d $T/events/incfs ] && echo 1 > $T/events/incfs/enable
 echo 1 > $T/tracing_on
 echo "tracefs dir: $T"
@@ -394,6 +403,9 @@ EOF
       sleep 1
     done ) > "$OUT/uid-watch.log" 2>&1 </dev/null &
   WATCH_PID=$!
+  adb push ci/uidwatch.sh /data/local/tmp/uidwatch.sh > "$OUT/uidwatch-push.log" 2>&1
+  adb shell sh /data/local/tmp/uidwatch.sh > "$OUT/uid-transitions.log" 2>&1 </dev/null &
+  UIDW_PID=$!
 
   log "incremental install tests"
   keytool -genkeypair -keystore /tmp/k.jks -storepass android -keypass android \
