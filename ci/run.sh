@@ -188,7 +188,7 @@ PROCS_EOF
 audit_collection_results() {
   local f p n e lines
   alog "== 7. Collection results (files written by watchers/collectors)"
-  for f in trace-setup.log trace.log dmesg.log logcat.log uid-watch.log dmesg-final.log crash-buffer.log dropbox.log tombstones-pull.log uid-transitions.log; do
+  for f in trace-setup.log trace.log dmesg.log logcat.log uid-watch.log dmesg-final.log crash-buffer.log dropbox.log tombstones-pull.log; do
     p="$OUT/$f"
     if [ ! -e "$p" ]; then alog "[MISSING] $f (never created)"; continue; fi
     n=$(wc -l < "$p")
@@ -217,7 +217,7 @@ export ANDROID_EMULATOR_HOME="$ANDROID_USER_HOME"
 mkdir -p "$ANDROID_AVD_HOME"
 log "android env: HOME=$HOME XDG_CONFIG_HOME=${XDG_CONFIG_HOME:-<unset>} ANDROID_USER_HOME=$ANDROID_USER_HOME ANDROID_AVD_HOME=$ANDROID_AVD_HOME ANDROID_EMULATOR_HOME=$ANDROID_EMULATOR_HOME ANDROID_SDK_HOME=${ANDROID_SDK_HOME:-<unset>} SDK=$SDK"
 
-EMU_PID=""; WATCH_PID=""; UIDW_PID=""; WD=""; FINALIZED=""
+EMU_PID=""; WATCH_PID=""; WD=""; FINALIZED=""
 
 finalize() {
   [ -n "$FINALIZED" ] && return
@@ -231,11 +231,10 @@ finalize() {
   sleep 2
   pkill -f "adb logcat"; pkill -f "dmesg -w"; pkill -f trace_pipe
   [ -n "$WATCH_PID" ] && kill "$WATCH_PID" 2>/dev/null
-  [ -n "$UIDW_PID" ] && kill "$UIDW_PID" 2>/dev/null
   alog "[id at finalize] $(timeout 15 adb shell id 2>&1 | flat)"
   audit_collection_results
-  grep -E 'sys_enter: NR (105|113|117|122|126) ' "$OUT/trace.log" 2>/dev/null | head -n 3000 > "$OUT/uid-syscalls.log"
-  result defex_sim INFO "uid1000->0 events in uid-transitions.log: $(grep -c 'DEFEX_SIM' "$OUT/uid-transitions.log" 2>/dev/null); setuid-family syscalls traced: $(wc -l < "$OUT/uid-syscalls.log") (uid-syscalls.log), with arg 0: $(grep -cE 'NR (105|113|117|122) \(0,' "$OUT/uid-syscalls.log"). NOTE: observe-only, adbd is root here so the install runs as uid 0, not shell"
+  python3 ci/uidreport.py "$OUT" > "$OUT/uid-report.txt" 2>&1
+  result uid_change_report INFO "$(head -n 1 "$OUT/uid-report.txt" | tr '\t' ' ') (details: uid-report.txt)"
   [ "$INTERRUPTED" = 1 ] && result run_completion INFRA_FAIL "interrupted by the 25-minute watchdog or a cancel"
   compute_exit
   test_summary
@@ -377,10 +376,17 @@ T=/sys/kernel/tracing
 echo 0 > $T/tracing_on
 echo > $T/trace
 echo mono > $T/trace_clock
-echo 65536 > $T/buffer_size_kb
-for e in sched/sched_process_exec sched/sched_process_exit signal/signal_generate; do
+echo 16384 > $T/buffer_size_kb
+for e in sched/sched_process_fork sched/sched_process_exec sched/sched_process_exit; do
   echo 1 > $T/events/$e/enable 2>&1 || echo "cannot enable $e"
 done
+# Only the dangerous signals (6=ABRT 9=KILL 11=SEGV); the unfiltered event was 36k lines of noise.
+echo 'sig==6||sig==9||sig==11' > $T/events/signal/signal_generate/filter 2>&1
+echo 1 > $T/events/signal/signal_generate/enable 2>&1 || echo "cannot enable signal_generate"
+# Print the user-space call stack (library+offset) of every traced event, so the FUNCTION that calls
+# setuid is visible, not just the process.
+echo 1 > $T/options/userstacktrace 2>&1 || echo "cannot enable userstacktrace"
+echo 1 > $T/options/sym-userobj 2>&1 || echo "cannot enable sym-userobj"
 # This emulator kernel has NO syscalls/sys_enter_* events (seen in trace-setup.log), so UID-changing
 # syscalls were never traced. Use raw_syscalls with an id filter (x86_64: setuid=105 setreuid=113
 # setresuid=117 setfsuid=122 capset=126). Arguments are printed, so setuid(0) shows as "NR 105 (0,".
@@ -394,7 +400,6 @@ fi
 echo 1 > $T/tracing_on
 echo "tracefs dir: $T"
 EOF
-  adb shell 'cat /sys/kernel/tracing/trace_pipe 2>/dev/null || cat /sys/kernel/debug/tracing/trace_pipe' > "$OUT/trace.log" 2>&1 </dev/null &
   adb logcat -b all -v threadtime,uid,UTC,year > "$OUT/logcat.log" 2>&1 </dev/null &
   adb shell dmesg -w > "$OUT/dmesg.log" 2>&1 </dev/null &
   ( while true; do
@@ -403,10 +408,14 @@ EOF
       sleep 1
     done ) > "$OUT/uid-watch.log" 2>&1 </dev/null &
   WATCH_PID=$!
-  adb push ci/uidwatch.sh /data/local/tmp/uidwatch.sh > "$OUT/uidwatch-push.log" 2>&1
-  adb shell sh /data/local/tmp/uidwatch.sh > "$OUT/uid-transitions.log" 2>&1 </dev/null &
-  UIDW_PID=$!
 
+  # The tracing state lives in the kernel and survives adbd restarts. Take a process table (for UIDs),
+  # then DROP root so the install runs from the real unprivileged shell (uid 2000); system_server does the
+  # work as uid 1000, exactly like on the phone. Root is taken again after the install to read the trace.
+  timeout 30 adb shell 'ps -A -o PID,PPID,UID,USER,NAME' > "$OUT/ps-before-install.txt" 2>&1
+  timeout 20 adb unroot > "$OUT/unroot.log" 2>&1; alog "[adb unroot] rc=$? output: $(flat < "$OUT/unroot.log")"
+  timeout 30 adb wait-for-device; sleep 3
+  alog "[id during the install] $(timeout 15 adb shell id 2>&1 | flat)"
   log "incremental install tests"
   keytool -genkeypair -keystore /tmp/k.jks -storepass android -keypass android \
     -alias a -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=test" >/dev/null 2>&1
@@ -463,6 +472,12 @@ XML
       result "install:$name" FAIL "install rc=$INST_RC (124=timeout), Success_in_log=$(grep -c '^Success' "$OUT/install-$name.log"), device_alive=$ALIVE, emulator_alive=$EMU_ALIVE"
     fi
   done
+  timeout 20 adb root > "$OUT/reroot.log" 2>&1; timeout 30 adb wait-for-device; sleep 3
+  alog "[id after adb root again, to read the kernel trace] $(timeout 15 adb shell id 2>&1 | flat)"
+  timeout 30 adb shell 'ps -A -o PID,PPID,UID,USER,NAME' > "$OUT/ps-after-install.txt" 2>&1
+  timeout 120 adb shell 'cat /sys/kernel/tracing/trace 2>/dev/null || cat /sys/kernel/debug/tracing/trace' 2>&1 | head -c 40000000 > "$OUT/trace.log"
+  timeout 60 adb logcat -b all -d -v threadtime,uid,UTC,year > "$OUT/logcat.log" 2>&1
+  timeout 30 adb shell dmesg > "$OUT/dmesg.log" 2>&1
   # app UIDs after install (the installed test package gets its own u0_aNNN UID)
   alog "== 8. App UIDs and shell identity after the install tests"
   alog "[id after install tests] $(timeout 15 adb shell id 2>&1 | flat)"
