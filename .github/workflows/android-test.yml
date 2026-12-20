@@ -22,12 +22,18 @@ jobs:
       - name: Run ci/run.sh
         run: |
           mkdir -p /tmp/out
+          rc=0
           if [ -f ci/run.sh ]; then
-            bash ci/run.sh > /tmp/out/run.log 2>&1 || true
+            bash ci/run.sh > /tmp/out/run.log 2>&1 || rc=$?
           else
             echo "ci/run.sh not found" > /tmp/out/run.log
+            rc=127
           fi
-          cp -r ci/out/* /tmp/out/ 2>/dev/null || true
+          cp -r ci/out/. /tmp/out/ || echo "WARNING: could not copy ci/out"
+          echo "ci/run.sh exit code: $rc"
+          tail -n 40 /tmp/out/run.log
+          { echo '### Android test results'; cat /tmp/out/test-results.txt 2>/dev/null || echo 'no test-results.txt'; } >> "$GITHUB_STEP_SUMMARY"
+          exit "$rc"
       - name: Save report to branch reports
         if: always()
         run: |
