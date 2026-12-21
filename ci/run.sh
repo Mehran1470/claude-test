@@ -409,13 +409,31 @@ EOF
     done ) > "$OUT/uid-watch.log" 2>&1 </dev/null &
   WATCH_PID=$!
 
-  # The tracing state lives in the kernel and survives adbd restarts. Take a process table (for UIDs),
-  # then DROP root so the install runs from the real unprivileged shell (uid 2000); system_server does the
-  # work as uid 1000, exactly like on the phone. Root is taken again after the install to read the trace.
+  # Run the install as UID 1000 (system): not root, not shell. adbd stays root (needed to read the kernel trace),
+  # but the programs adb starts for the install (abb for abb_exec, cmd as fallback) are bind-mounted over with
+  # wrappers that re-exec the REAL binary as uid 1000 through su. stdin/stdout stay connected, so the
+  # incremental data stream still works. Proof of the real uid goes to wrap.log / uid1000-setup.log.
   timeout 30 adb shell 'ps -A -o PID,PPID,UID,USER,NAME' > "$OUT/ps-before-install.txt" 2>&1
-  timeout 20 adb unroot > "$OUT/unroot.log" 2>&1; alog "[adb unroot] rc=$? output: $(flat < "$OUT/unroot.log")"
-  timeout 30 adb wait-for-device; sleep 3
-  alog "[id during the install] $(timeout 15 adb shell id 2>&1 | flat)"
+  timeout 60 adb shell sh > "$OUT/uid1000-setup.log" 2>&1 <<'WRAP_EOF'
+for b in cmd abb; do
+  if [ -x /system/bin/$b ]; then
+    cp /system/bin/$b /data/local/tmp/$b.real && chmod 755 /data/local/tmp/$b.real
+    {
+      echo '#!/system/bin/sh'
+      echo "echo \"\$(date +%s) $b wrapper called as: \$(id)\" >> /data/local/tmp/wrap.log"
+      echo "su 1000 id >> /data/local/tmp/wrap.log 2>&1"
+      echo "exec su 1000 /data/local/tmp/$b.real \"\$@\""
+    } > /data/local/tmp/$b.wrap
+    chmod 755 /data/local/tmp/$b.wrap
+    mount --bind /data/local/tmp/$b.wrap /system/bin/$b && echo "bind-mounted wrapper over /system/bin/$b" || echo "FAILED to bind-mount /system/bin/$b"
+  else
+    echo "/system/bin/$b not present"
+  fi
+done
+echo "--- sanity: su 1000 id"
+su 1000 id 2>&1
+WRAP_EOF
+  alog "[uid1000 wrapper setup] $(flat < "$OUT/uid1000-setup.log")"
   log "incremental install tests"
   keytool -genkeypair -keystore /tmp/k.jks -storepass android -keypass android \
     -alias a -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=test" >/dev/null 2>&1
@@ -472,8 +490,8 @@ XML
       result "install:$name" FAIL "install rc=$INST_RC (124=timeout), Success_in_log=$(grep -c '^Success' "$OUT/install-$name.log"), device_alive=$ALIVE, emulator_alive=$EMU_ALIVE"
     fi
   done
-  timeout 20 adb root > "$OUT/reroot.log" 2>&1; timeout 30 adb wait-for-device; sleep 3
-  alog "[id after adb root again, to read the kernel trace] $(timeout 15 adb shell id 2>&1 | flat)"
+  timeout 30 adb shell 'umount /system/bin/cmd; umount /system/bin/abb; cat /data/local/tmp/wrap.log' > "$OUT/wrap.log" 2>&1
+  alog "[uid evidence recorded by the wrappers] $(head -c 1500 "$OUT/wrap.log" | flat)"
   timeout 30 adb shell 'ps -A -o PID,PPID,UID,USER,NAME' > "$OUT/ps-after-install.txt" 2>&1
   timeout 120 adb shell 'cat /sys/kernel/tracing/trace 2>/dev/null || cat /sys/kernel/debug/tracing/trace' 2>&1 | head -c 40000000 > "$OUT/trace.log"
   timeout 60 adb logcat -b all -d -v threadtime,uid,UTC,year > "$OUT/logcat.log" 2>&1
