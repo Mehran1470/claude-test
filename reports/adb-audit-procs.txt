@@ -1,0 +1,9 @@
+PROC_SUMMARY name=system_server pid=573 | Uid:	1000	1000	1000	1000 | Gid:	1000	1000	1000	1000 | Groups:	1001 1002 1003 1004 1005 1006 1007 1008 1009 1010 1018 1021 1023 1024 1032 1065 3001 3002 3003 3005 3006 3007 3009 3010 3011 3012  | selinux=u:r:system_server:s0
+PROC_SUMMARY name=installd pid=492 | Uid:	0	0	0	0 | Gid:	0	0	0	0 | Groups:	  | selinux=u:r:installd:s0
+PROC_SUMMARY name=adbd pid=2119 | Uid:	0	0	0	0 | Gid:	0	0	0	0 | Groups:	1004 1007 1011 1015 1028 1078 1079 3001 3002 3003 3006 3009 3011 3012  | selinux=u:r:su:s0
+--- ps (PID UID GID USER GROUP LABEL NAME)
+ps rc=0, total lines visible to this caller: 346
+  PID   UID      GID USER         GROUP    LABEL                          NAME                       
+  492     0        0 root         root     u:r:installd:s0                installd
+  573  1000     1000 system       system   u:r:system_server:s0           system_server
+ 2119     0        0 root         root     u:r:su:s0                      adbd

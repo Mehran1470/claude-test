@@ -1,0 +1,1251 @@
+Drop box contents: 39 entries
+Max entries: 1000
+Low priority rate limit period: 2000 ms
+Low priority tags: {data_app_wtf, keymaster, system_server_wtf, system_app_strictmode, system_app_wtf, system_server_strictmode, data_app_strictmode, netstats}
+
+========================================
+2026-12-22 21:22:07 system_server_strictmode (text, 1708 bytes)
+SystemUptimeMs: 25413
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 25394
+Loop-Violation-Number: 1
+Duration-Millis: 19
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+	at java.io.UnixFileSystem.checkAccess(UnixFileSystem.java:332)
+	at java.io.File.exists(File.java:829)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:145)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:126)
+	at com.android.server.input.PersistentDataStore$Injector.startWrite(PersistentDataStore.java:603)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:272)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceAdded(KeyboardLayoutManager.java:177)
+	at com.android.server.input.KeyboardLayoutManager.handleMessage(KeyboardLayoutManager.java:1023)
+	at com.android.server.input.KeyboardLayoutManager.$r8$lambda$y-LzIDNoOFY2WLN0_gSck9p-JRA(KeyboardLayoutManager.java:0)
+	at com.android.server.input.KeyboardLayoutManager$$ExternalSyntheticLambda4.handleMessage(R8$$SyntheticClass:0)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:07 system_server_strictmode (text, 1778 bytes)
+SystemUptimeMs: 25414
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 25394
+Loop-Violation-Number: 2
+Duration-Millis: 19
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+	at libcore.io.IoBridge.open(IoBridge.java:560)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:259)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:208)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:150)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:126)
+	at com.android.server.input.PersistentDataStore$Injector.startWrite(PersistentDataStore.java:603)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:272)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceAdded(KeyboardLayoutManager.java:177)
+	at com.android.server.input.KeyboardLayoutManager.handleMessage(KeyboardLayoutManager.java:1023)
+	at com.android.server.input.KeyboardLayoutManager.$r8$lambda$y-LzIDNoOFY2WLN0_gSck9p-JRA(KeyboardLayoutManager.java:0)
+	at com.android.server.input.KeyboardLayoutManager$$ExternalSyntheticLambda4.handleMessage(R8$$SyntheticClass:0)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:07 system_server_strictmode (text, 1778 bytes)
+SystemUptimeMs: 25415
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 25394
+Loop-Violation-Number: 3
+Duration-Millis: 19
+
+android.os.strictmode.DiskWriteViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onWriteToDisk(StrictMode.java:1639)
+	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:272)
+	at libcore.io.IoBridge.open(IoBridge.java:560)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:259)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:208)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:150)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:126)
+	at com.android.server.input.PersistentDataStore$Injector.startWrite(PersistentDataStore.java:603)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:272)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceAdded(KeyboardLayoutManager.java:177)
+	at com.android.server.input.KeyboardLayoutManager.handleMessage(KeyboardLayoutManager.java:1023)
+	at com.android.server.input.KeyboardLayoutManager.$r8$lambda$y-LzIDNoOFY2WLN0_gSck9p-JRA(KeyboardLayoutManager.java:0)
+	at com.android.server.input.KeyboardLayoutManager$$ExternalSyntheticLambda4.handleMessage(R8$$SyntheticClass:0)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:07 system_server_strictmode (text, 1779 bytes)
+SystemUptimeMs: 25415
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 25394
+Loop-Violation-Number: 4
+Duration-Millis: 19
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+	at libcore.io.IoBridge.open(IoBridge.java:563)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:259)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:208)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:150)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:126)
+	at com.android.server.input.PersistentDataStore$Injector.startWrite(PersistentDataStore.java:603)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:272)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceAdded(KeyboardLayoutManager.java:177)
+	at com.android.server.input.KeyboardLayoutManager.handleMessage(KeyboardLayoutManager.java:1023)
+	at com.android.server.input.KeyboardLayoutManager.$r8$lambda$y-LzIDNoOFY2WLN0_gSck9p-JRA(KeyboardLayoutManager.java:0)
+	at com.android.server.input.KeyboardLayoutManager$$ExternalSyntheticLambda4.handleMessage(R8$$SyntheticClass:0)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:07 system_server_strictmode (text, 1916 bytes)
+SystemUptimeMs: 25416
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 25394
+Loop-Violation-Number: 5
+Duration-Millis: 19
+
+android.os.strictmode.DiskWriteViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onWriteToDisk(StrictMode.java:1639)
+	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:447)
+	at libcore.io.IoBridge.write(IoBridge.java:646)
+	at java.io.FileOutputStream.write(FileOutputStream.java:432)
+	at com.android.modules.utils.FastDataOutput.drain(FastDataOutput.java:111)
+	at com.android.modules.utils.FastDataOutput.flush(FastDataOutput.java:118)
+	at com.android.modules.utils.BinaryXmlSerializer.flush(BinaryXmlSerializer.java:142)
+	at com.android.modules.utils.BinaryXmlSerializer.endDocument(BinaryXmlSerializer.java:161)
+	at com.android.server.input.PersistentDataStore.saveToXml(PersistentDataStore.java:357)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:276)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceAdded(KeyboardLayoutManager.java:177)
+	at com.android.server.input.KeyboardLayoutManager.handleMessage(KeyboardLayoutManager.java:1023)
+	at com.android.server.input.KeyboardLayoutManager.$r8$lambda$y-LzIDNoOFY2WLN0_gSck9p-JRA(KeyboardLayoutManager.java:0)
+	at com.android.server.input.KeyboardLayoutManager$$ExternalSyntheticLambda4.handleMessage(R8$$SyntheticClass:0)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:07 system_server_strictmode (text, 1662 bytes)
+SystemUptimeMs: 25416
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 25411
+Loop-Violation-Number: 6
+Duration-Millis: 2
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at java.io.UnixFileSystem.getBooleanAttributes(UnixFileSystem.java:301)
+	at java.io.File.isDirectory(File.java:859)
+	at android.util.AtomicFile.rename(AtomicFile.java:345)
+	at android.util.AtomicFile.finishWrite(AtomicFile.java:184)
+	at com.android.server.input.PersistentDataStore$Injector.finishWrite(PersistentDataStore.java:608)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:280)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceAdded(KeyboardLayoutManager.java:177)
+	at com.android.server.input.KeyboardLayoutManager.handleMessage(KeyboardLayoutManager.java:1023)
+	at com.android.server.input.KeyboardLayoutManager.$r8$lambda$y-LzIDNoOFY2WLN0_gSck9p-JRA(KeyboardLayoutManager.java:0)
+	at com.android.server.input.KeyboardLayoutManager$$ExternalSyntheticLambda4.handleMessage(R8$$SyntheticClass:0)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:07 system_server_strictmode (text, 1704 bytes)
+SystemUptimeMs: 25416
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 25411
+Loop-Violation-Number: 7
+Duration-Millis: 2
+
+android.os.strictmode.DiskWriteViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onWriteToDisk(StrictMode.java:1639)
+	at libcore.io.BlockGuardOs.rename(BlockGuardOs.java:372)
+	at java.io.UnixFileSystem.rename(UnixFileSystem.java:419)
+	at java.io.File.renameTo(File.java:1426)
+	at android.util.AtomicFile.rename(AtomicFile.java:350)
+	at android.util.AtomicFile.finishWrite(AtomicFile.java:184)
+	at com.android.server.input.PersistentDataStore$Injector.finishWrite(PersistentDataStore.java:608)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:280)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceAdded(KeyboardLayoutManager.java:177)
+	at com.android.server.input.KeyboardLayoutManager.handleMessage(KeyboardLayoutManager.java:1023)
+	at com.android.server.input.KeyboardLayoutManager.$r8$lambda$y-LzIDNoOFY2WLN0_gSck9p-JRA(KeyboardLayoutManager.java:0)
+	at com.android.server.input.KeyboardLayoutManager$$ExternalSyntheticLambda4.handleMessage(R8$$SyntheticClass:0)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:08 system_server_strictmode (text, 1030 bytes)
+SystemUptimeMs: 26008
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 26007
+
+android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks. Callsite: release
+	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:2016)
+	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:338)
+	at android.view.SurfaceControl.finalize(SurfaceControl.java:1543)
+	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:370)
+	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:350)
+	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:322)
+	at java.lang.Daemons$Daemon.run(Daemons.java:131)
+	at java.lang.Thread.run(Thread.java:1012)
+
+A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks. Callsite: release
+
+========================================
+2026-12-22 21:22:09 system_server_strictmode (text, 1841 bytes)
+SystemUptimeMs: 27092
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 26983
+Loop-Violation-Number: 1
+Duration-Millis: 109
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+	at java.io.UnixFileSystem.checkAccess(UnixFileSystem.java:332)
+	at java.io.File.exists(File.java:829)
+	at com.android.server.powerstats.PowerStatsDataStorage.<init>(PowerStatsDataStorage.java:172)
+	at com.android.server.powerstats.PowerStatsLogger.<init>(PowerStatsLogger.java:327)
+	at com.android.server.powerstats.PowerStatsService$Injector.createPowerStatsLogger(PowerStatsService.java:178)
+	at com.android.server.powerstats.PowerStatsService.onBootCompleted(PowerStatsService.java:325)
+	at com.android.server.powerstats.PowerStatsService.onBootPhase(PowerStatsService.java:285)
+	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:318)
+	at com.android.server.am.ActivityManagerService.finishBooting(ActivityManagerService.java:5271)
+	at com.android.server.am.ActivityManagerService.bootAnimationComplete(ActivityManagerService.java:5409)
+	at com.android.server.wm.WindowManagerService.performEnableScreen(WindowManagerService.java:3961)
+	at com.android.server.wm.WindowManagerService.-$$Nest$mperformEnableScreen(WindowManagerService.java:0)
+	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5748)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:09 system_server_strictmode (text, 1881 bytes)
+SystemUptimeMs: 27092
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 26983
+Loop-Violation-Number: 2
+Duration-Millis: 109
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+	at java.io.UnixFileSystem.checkAccess(UnixFileSystem.java:332)
+	at java.io.File.exists(File.java:829)
+	at java.io.File.mkdirs(File.java:1363)
+	at com.android.server.powerstats.PowerStatsDataStorage.<init>(PowerStatsDataStorage.java:172)
+	at com.android.server.powerstats.PowerStatsLogger.<init>(PowerStatsLogger.java:327)
+	at com.android.server.powerstats.PowerStatsService$Injector.createPowerStatsLogger(PowerStatsService.java:178)
+	at com.android.server.powerstats.PowerStatsService.onBootCompleted(PowerStatsService.java:325)
+	at com.android.server.powerstats.PowerStatsService.onBootPhase(PowerStatsService.java:285)
+	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:318)
+	at com.android.server.am.ActivityManagerService.finishBooting(ActivityManagerService.java:5271)
+	at com.android.server.am.ActivityManagerService.bootAnimationComplete(ActivityManagerService.java:5409)
+	at com.android.server.wm.WindowManagerService.performEnableScreen(WindowManagerService.java:3961)
+	at com.android.server.wm.WindowManagerService.-$$Nest$mperformEnableScreen(WindowManagerService.java:0)
+	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5748)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:09 system_server_strictmode (text, 1828 bytes)
+SystemUptimeMs: 27092
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 26983
+Loop-Violation-Number: 3
+Duration-Millis: 109
+
+android.os.strictmode.DiskWriteViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onWriteToDisk(StrictMode.java:1639)
+	at java.io.UnixFileSystem.createDirectory(UnixFileSystem.java:403)
+	at java.io.File.mkdir(File.java:1339)
+	at java.io.File.mkdirs(File.java:1366)
+	at com.android.server.powerstats.PowerStatsDataStorage.<init>(PowerStatsDataStorage.java:172)
+	at com.android.server.powerstats.PowerStatsLogger.<init>(PowerStatsLogger.java:327)
+	at com.android.server.powerstats.PowerStatsService$Injector.createPowerStatsLogger(PowerStatsService.java:178)
+	at com.android.server.powerstats.PowerStatsService.onBootCompleted(PowerStatsService.java:325)
+	at com.android.server.powerstats.PowerStatsService.onBootPhase(PowerStatsService.java:285)
+	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:318)
+	at com.android.server.am.ActivityManagerService.finishBooting(ActivityManagerService.java:5271)
+	at com.android.server.am.ActivityManagerService.bootAnimationComplete(ActivityManagerService.java:5409)
+	at com.android.server.wm.WindowManagerService.performEnableScreen(WindowManagerService.java:3961)
+	at com.android.server.wm.WindowManagerService.-$$Nest$mperformEnableScreen(WindowManagerService.java:0)
+	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5748)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:09 system_server_strictmode (text, 1819 bytes)
+SystemUptimeMs: 27092
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 26983
+Loop-Violation-Number: 4
+Duration-Millis: 109
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at java.io.UnixFileSystem.list(UnixFileSystem.java:395)
+	at java.io.File.list(File.java:1145)
+	at java.io.File.listFiles(File.java:1230)
+	at com.android.server.powerstats.PowerStatsDataStorage.<init>(PowerStatsDataStorage.java:178)
+	at com.android.server.powerstats.PowerStatsLogger.<init>(PowerStatsLogger.java:327)
+	at com.android.server.powerstats.PowerStatsService$Injector.createPowerStatsLogger(PowerStatsService.java:178)
+	at com.android.server.powerstats.PowerStatsService.onBootCompleted(PowerStatsService.java:325)
+	at com.android.server.powerstats.PowerStatsService.onBootPhase(PowerStatsService.java:285)
+	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:318)
+	at com.android.server.am.ActivityManagerService.finishBooting(ActivityManagerService.java:5271)
+	at com.android.server.am.ActivityManagerService.bootAnimationComplete(ActivityManagerService.java:5409)
+	at com.android.server.wm.WindowManagerService.performEnableScreen(WindowManagerService.java:3961)
+	at com.android.server.wm.WindowManagerService.-$$Nest$mperformEnableScreen(WindowManagerService.java:0)
+	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5748)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:09 system_server_strictmode (text, 1952 bytes)
+SystemUptimeMs: 27092
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 26983
+Loop-Violation-Number: 5
+Duration-Millis: 109
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+	at java.io.UnixFileSystem.checkAccess(UnixFileSystem.java:332)
+	at java.io.File.exists(File.java:829)
+	at java.io.File.mkdirs(File.java:1363)
+	at com.android.internal.util.FileRotator.<init>(FileRotator.java:113)
+	at com.android.server.powerstats.PowerStatsDataStorage.<init>(PowerStatsDataStorage.java:207)
+	at com.android.server.powerstats.PowerStatsLogger.<init>(PowerStatsLogger.java:327)
+	at com.android.server.powerstats.PowerStatsService$Injector.createPowerStatsLogger(PowerStatsService.java:178)
+	at com.android.server.powerstats.PowerStatsService.onBootCompleted(PowerStatsService.java:325)
+	at com.android.server.powerstats.PowerStatsService.onBootPhase(PowerStatsService.java:285)
+	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:318)
+	at com.android.server.am.ActivityManagerService.finishBooting(ActivityManagerService.java:5271)
+	at com.android.server.am.ActivityManagerService.bootAnimationComplete(ActivityManagerService.java:5409)
+	at com.android.server.wm.WindowManagerService.performEnableScreen(WindowManagerService.java:3961)
+	at com.android.server.wm.WindowManagerService.-$$Nest$mperformEnableScreen(WindowManagerService.java:0)
+	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5748)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:09 system_server_strictmode (text, 1847 bytes)
+SystemUptimeMs: 27092
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 26983
+Loop-Violation-Number: 6
+Duration-Millis: 109
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at java.io.UnixFileSystem.list(UnixFileSystem.java:395)
+	at java.io.File.list(File.java:1145)
+	at com.android.internal.util.FileRotator.<init>(FileRotator.java:116)
+	at com.android.server.powerstats.PowerStatsDataStorage.<init>(PowerStatsDataStorage.java:207)
+	at com.android.server.powerstats.PowerStatsLogger.<init>(PowerStatsLogger.java:327)
+	at com.android.server.powerstats.PowerStatsService$Injector.createPowerStatsLogger(PowerStatsService.java:178)
+	at com.android.server.powerstats.PowerStatsService.onBootCompleted(PowerStatsService.java:325)
+	at com.android.server.powerstats.PowerStatsService.onBootPhase(PowerStatsService.java:285)
+	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:318)
+	at com.android.server.am.ActivityManagerService.finishBooting(ActivityManagerService.java:5271)
+	at com.android.server.am.ActivityManagerService.bootAnimationComplete(ActivityManagerService.java:5409)
+	at com.android.server.wm.WindowManagerService.performEnableScreen(WindowManagerService.java:3961)
+	at com.android.server.wm.WindowManagerService.-$$Nest$mperformEnableScreen(WindowManagerService.java:0)
+	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5748)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:09 system_server_strictmode (text, 1841 bytes)
+SystemUptimeMs: 27092
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 26983
+Loop-Violation-Number: 7
+Duration-Millis: 109
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+	at java.io.UnixFileSystem.checkAccess(UnixFileSystem.java:332)
+	at java.io.File.exists(File.java:829)
+	at com.android.server.powerstats.PowerStatsDataStorage.<init>(PowerStatsDataStorage.java:172)
+	at com.android.server.powerstats.PowerStatsLogger.<init>(PowerStatsLogger.java:329)
+	at com.android.server.powerstats.PowerStatsService$Injector.createPowerStatsLogger(PowerStatsService.java:178)
+	at com.android.server.powerstats.PowerStatsService.onBootCompleted(PowerStatsService.java:325)
+	at com.android.server.powerstats.PowerStatsService.onBootPhase(PowerStatsService.java:285)
+	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:318)
+	at com.android.server.am.ActivityManagerService.finishBooting(ActivityManagerService.java:5271)
+	at com.android.server.am.ActivityManagerService.bootAnimationComplete(ActivityManagerService.java:5409)
+	at com.android.server.wm.WindowManagerService.performEnableScreen(WindowManagerService.java:3961)
+	at com.android.server.wm.WindowManagerService.-$$Nest$mperformEnableScreen(WindowManagerService.java:0)
+	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5748)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:09 system_server_strictmode (text, 1819 bytes)
+SystemUptimeMs: 27092
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 26983
+Loop-Violation-Number: 8
+Duration-Millis: 109
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at java.io.UnixFileSystem.list(UnixFileSystem.java:395)
+	at java.io.File.list(File.java:1145)
+	at java.io.File.listFiles(File.java:1230)
+	at com.android.server.powerstats.PowerStatsDataStorage.<init>(PowerStatsDataStorage.java:178)
+	at com.android.server.powerstats.PowerStatsLogger.<init>(PowerStatsLogger.java:329)
+	at com.android.server.powerstats.PowerStatsService$Injector.createPowerStatsLogger(PowerStatsService.java:178)
+	at com.android.server.powerstats.PowerStatsService.onBootCompleted(PowerStatsService.java:325)
+	at com.android.server.powerstats.PowerStatsService.onBootPhase(PowerStatsService.java:285)
+	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:318)
+	at com.android.server.am.ActivityManagerService.finishBooting(ActivityManagerService.java:5271)
+	at com.android.server.am.ActivityManagerService.bootAnimationComplete(ActivityManagerService.java:5409)
+	at com.android.server.wm.WindowManagerService.performEnableScreen(WindowManagerService.java:3961)
+	at com.android.server.wm.WindowManagerService.-$$Nest$mperformEnableScreen(WindowManagerService.java:0)
+	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5748)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:09 system_server_strictmode (text, 1952 bytes)
+SystemUptimeMs: 27092
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 26983
+Loop-Violation-Number: 9
+Duration-Millis: 109
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+	at java.io.UnixFileSystem.checkAccess(UnixFileSystem.java:332)
+	at java.io.File.exists(File.java:829)
+	at java.io.File.mkdirs(File.java:1363)
+	at com.android.internal.util.FileRotator.<init>(FileRotator.java:113)
+	at com.android.server.powerstats.PowerStatsDataStorage.<init>(PowerStatsDataStorage.java:207)
+	at com.android.server.powerstats.PowerStatsLogger.<init>(PowerStatsLogger.java:329)
+	at com.android.server.powerstats.PowerStatsService$Injector.createPowerStatsLogger(PowerStatsService.java:178)
+	at com.android.server.powerstats.PowerStatsService.onBootCompleted(PowerStatsService.java:325)
+	at com.android.server.powerstats.PowerStatsService.onBootPhase(PowerStatsService.java:285)
+	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:318)
+	at com.android.server.am.ActivityManagerService.finishBooting(ActivityManagerService.java:5271)
+	at com.android.server.am.ActivityManagerService.bootAnimationComplete(ActivityManagerService.java:5409)
+	at com.android.server.wm.WindowManagerService.performEnableScreen(WindowManagerService.java:3961)
+	at com.android.server.wm.WindowManagerService.-$$Nest$mperformEnableScreen(WindowManagerService.java:0)
+	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5748)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:09 system_server_strictmode (text, 1848 bytes)
+SystemUptimeMs: 27092
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 26983
+Loop-Violation-Number: 10
+Duration-Millis: 109
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at java.io.UnixFileSystem.list(UnixFileSystem.java:395)
+	at java.io.File.list(File.java:1145)
+	at com.android.internal.util.FileRotator.<init>(FileRotator.java:116)
+	at com.android.server.powerstats.PowerStatsDataStorage.<init>(PowerStatsDataStorage.java:207)
+	at com.android.server.powerstats.PowerStatsLogger.<init>(PowerStatsLogger.java:329)
+	at com.android.server.powerstats.PowerStatsService$Injector.createPowerStatsLogger(PowerStatsService.java:178)
+	at com.android.server.powerstats.PowerStatsService.onBootCompleted(PowerStatsService.java:325)
+	at com.android.server.powerstats.PowerStatsService.onBootPhase(PowerStatsService.java:285)
+	at com.android.server.SystemServiceManager.startBootPhase(SystemServiceManager.java:318)
+	at com.android.server.am.ActivityManagerService.finishBooting(ActivityManagerService.java:5271)
+	at com.android.server.am.ActivityManagerService.bootAnimationComplete(ActivityManagerService.java:5409)
+	at com.android.server.wm.WindowManagerService.performEnableScreen(WindowManagerService.java:3961)
+	at com.android.server.wm.WindowManagerService.-$$Nest$mperformEnableScreen(WindowManagerService.java:0)
+	at com.android.server.wm.WindowManagerService$H.handleMessage(WindowManagerService.java:5748)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:10 system_server_strictmode (text, 1395 bytes)
+SystemUptimeMs: 27657
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 27598
+Loop-Violation-Number: 1
+Duration-Millis: 59
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+	at java.io.UnixFileSystem.checkAccess(UnixFileSystem.java:332)
+	at java.io.File.exists(File.java:829)
+	at com.android.server.appsearch.AppSearchManagerService.onUserUnlocking(AppSearchManagerService.java:353)
+	at com.android.server.appsearch.AppSearchModule$Lifecycle.onUserUnlocking(AppSearchModule.java:165)
+	at com.android.server.SystemServiceManager.onUser(SystemServiceManager.java:569)
+	at com.android.server.SystemServiceManager.onUser(SystemServiceManager.java:512)
+	at com.android.server.SystemServiceManager.onUser(SystemServiceManager.java:507)
+	at com.android.server.SystemServiceManager.onUserUnlocking(SystemServiceManager.java:417)
+	at com.android.server.am.UserController.handleMessage(UserController.java:3473)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:12 system_server_strictmode (text, 1496 bytes)
+SystemUptimeMs: 29609
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 29552
+Loop-Violation-Number: 1
+Duration-Millis: 53
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at libcore.io.BlockGuardOs.access(BlockGuardOs.java:74)
+	at java.io.UnixFileSystem.checkAccess(UnixFileSystem.java:332)
+	at java.io.File.exists(File.java:829)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:145)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:126)
+	at com.android.server.input.PersistentDataStore$Injector.startWrite(PersistentDataStore.java:603)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:272)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChanged(KeyboardLayoutManager.java:190)
+	at android.hardware.input.InputManagerGlobal$InputDeviceListenerDelegate.handleMessage(InputManagerGlobal.java:329)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:12 system_server_strictmode (text, 1566 bytes)
+SystemUptimeMs: 29609
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 29553
+Loop-Violation-Number: 2
+Duration-Millis: 52
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:269)
+	at libcore.io.IoBridge.open(IoBridge.java:560)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:259)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:208)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:150)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:126)
+	at com.android.server.input.PersistentDataStore$Injector.startWrite(PersistentDataStore.java:603)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:272)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChanged(KeyboardLayoutManager.java:190)
+	at android.hardware.input.InputManagerGlobal$InputDeviceListenerDelegate.handleMessage(InputManagerGlobal.java:329)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:12 system_server_strictmode (text, 1566 bytes)
+SystemUptimeMs: 29609
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 29553
+Loop-Violation-Number: 3
+Duration-Millis: 52
+
+android.os.strictmode.DiskWriteViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onWriteToDisk(StrictMode.java:1639)
+	at libcore.io.BlockGuardOs.open(BlockGuardOs.java:272)
+	at libcore.io.IoBridge.open(IoBridge.java:560)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:259)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:208)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:150)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:126)
+	at com.android.server.input.PersistentDataStore$Injector.startWrite(PersistentDataStore.java:603)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:272)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChanged(KeyboardLayoutManager.java:190)
+	at android.hardware.input.InputManagerGlobal$InputDeviceListenerDelegate.handleMessage(InputManagerGlobal.java:329)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:12 system_server_strictmode (text, 1567 bytes)
+SystemUptimeMs: 29609
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 29553
+Loop-Violation-Number: 4
+Duration-Millis: 52
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at libcore.io.BlockGuardOs.fstat(BlockGuardOs.java:194)
+	at libcore.io.IoBridge.open(IoBridge.java:563)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:259)
+	at java.io.FileOutputStream.<init>(FileOutputStream.java:208)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:150)
+	at android.util.AtomicFile.startWrite(AtomicFile.java:126)
+	at com.android.server.input.PersistentDataStore$Injector.startWrite(PersistentDataStore.java:603)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:272)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChanged(KeyboardLayoutManager.java:190)
+	at android.hardware.input.InputManagerGlobal$InputDeviceListenerDelegate.handleMessage(InputManagerGlobal.java:329)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:12 system_server_strictmode (text, 1704 bytes)
+SystemUptimeMs: 29609
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 29553
+Loop-Violation-Number: 5
+Duration-Millis: 52
+
+android.os.strictmode.DiskWriteViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onWriteToDisk(StrictMode.java:1639)
+	at libcore.io.BlockGuardOs.write(BlockGuardOs.java:447)
+	at libcore.io.IoBridge.write(IoBridge.java:646)
+	at java.io.FileOutputStream.write(FileOutputStream.java:432)
+	at com.android.modules.utils.FastDataOutput.drain(FastDataOutput.java:111)
+	at com.android.modules.utils.FastDataOutput.flush(FastDataOutput.java:118)
+	at com.android.modules.utils.BinaryXmlSerializer.flush(BinaryXmlSerializer.java:142)
+	at com.android.modules.utils.BinaryXmlSerializer.endDocument(BinaryXmlSerializer.java:161)
+	at com.android.server.input.PersistentDataStore.saveToXml(PersistentDataStore.java:357)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:276)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChanged(KeyboardLayoutManager.java:190)
+	at android.hardware.input.InputManagerGlobal$InputDeviceListenerDelegate.handleMessage(InputManagerGlobal.java:329)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:12 system_server_strictmode (text, 1451 bytes)
+SystemUptimeMs: 29609
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 29554
+Loop-Violation-Number: 6
+Duration-Millis: 51
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at java.io.UnixFileSystem.getBooleanAttributes(UnixFileSystem.java:301)
+	at java.io.File.isDirectory(File.java:859)
+	at android.util.AtomicFile.rename(AtomicFile.java:345)
+	at android.util.AtomicFile.finishWrite(AtomicFile.java:184)
+	at com.android.server.input.PersistentDataStore$Injector.finishWrite(PersistentDataStore.java:608)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:280)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChanged(KeyboardLayoutManager.java:190)
+	at android.hardware.input.InputManagerGlobal$InputDeviceListenerDelegate.handleMessage(InputManagerGlobal.java:329)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:12 system_server_strictmode (text, 1493 bytes)
+SystemUptimeMs: 29610
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 29554
+Loop-Violation-Number: 7
+Duration-Millis: 51
+
+android.os.strictmode.DiskWriteViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onWriteToDisk(StrictMode.java:1639)
+	at libcore.io.BlockGuardOs.rename(BlockGuardOs.java:372)
+	at java.io.UnixFileSystem.rename(UnixFileSystem.java:419)
+	at java.io.File.renameTo(File.java:1426)
+	at android.util.AtomicFile.rename(AtomicFile.java:350)
+	at android.util.AtomicFile.finishWrite(AtomicFile.java:184)
+	at com.android.server.input.PersistentDataStore$Injector.finishWrite(PersistentDataStore.java:608)
+	at com.android.server.input.PersistentDataStore.save(PersistentDataStore.java:280)
+	at com.android.server.input.PersistentDataStore.saveIfNeeded(PersistentDataStore.java:97)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChangedInternal(KeyboardLayoutManager.java:250)
+	at com.android.server.input.KeyboardLayoutManager.onInputDeviceChanged(KeyboardLayoutManager.java:190)
+	at android.hardware.input.InputManagerGlobal$InputDeviceListenerDelegate.handleMessage(InputManagerGlobal.java:329)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:16 system_server_strictmode (text, 1546 bytes)
+SystemUptimeMs: 34396
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 34325
+Loop-Violation-Number: 1
+Duration-Millis: 71
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at java.io.UnixFileSystem.getBooleanAttributes(UnixFileSystem.java:301)
+	at java.io.File.isDirectory(File.java:859)
+	at com.android.server.wm.LaunchParamsPersister.loadLaunchParams(LaunchParamsPersister.java:130)
+	at com.android.server.wm.LaunchParamsPersister.onUnlockUser(LaunchParamsPersister.java:120)
+	at com.android.server.wm.ActivityTaskSupervisor.onUserUnlocked(ActivityTaskSupervisor.java:486)
+	at com.android.server.wm.ActivityTaskManagerService$Lifecycle.onUserUnlocked(ActivityTaskManagerService.java:1210)
+	at com.android.server.SystemServiceManager.onUser(SystemServiceManager.java:572)
+	at com.android.server.SystemServiceManager.onUser(SystemServiceManager.java:512)
+	at com.android.server.SystemServiceManager.onUser(SystemServiceManager.java:507)
+	at com.android.server.SystemServiceManager.onUserUnlocked(SystemServiceManager.java:425)
+	at com.android.server.am.UserController.handleMessage(UserController.java:3490)
+	at android.os.Handler.dispatchMessage(Handler.java:103)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:17 SYSTEM_BOOT (text, 507 bytes)
+isPrevious: false
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+Hardware: goldfish_x86_64
+Revision: 0
+Bootloader: unknown
+Radio: 1.0.0.0
+Kernel: Linux version 6.6.50-android15-8-g8adecb593e9b-ab12525588 (kleaf@build-host) (Android (11368308, +pgo, +bolt, +lto, +mlgo, based on r510928) clang version 18.0.0 (https://android.googlesource.com/toolchain/llvm-project 477610d4d0d988e69dbc3fae4fe86bff3f07f2b5), LLD 18.0.0) #1 SMP PREEMPT Fri Oct 18 23:59:20 UTC 2024
+
+
+========================================
+2026-12-22 21:22:18 system_app_strictmode (text, 1178 bytes)
+SystemUptimeMs: 35768
+Process: com.android.systemui
+PID: 974
+UID: 10180
+Frozen: false
+Flags: 0x20c8be0d
+Package: com.android.systemui v35 (15)
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 35677
+
+android.os.strictmode.LeakedClosableViolation: A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks. Callsite: Transitions.onTransitionReady
+	at android.os.StrictMode$AndroidCloseGuardReporter.report(StrictMode.java:2016)
+	at dalvik.system.CloseGuard.warnIfOpen(CloseGuard.java:338)
+	at android.view.SurfaceControl.finalize(SurfaceControl.java:1543)
+	at java.lang.Daemons$FinalizerDaemon.doFinalize(Daemons.java:370)
+	at java.lang.Daemons$FinalizerDaemon.processReference(Daemons.java:350)
+	at java.lang.Daemons$FinalizerDaemon.runInternal(Daemons.java:322)
+	at java.lang.Daemons$Daemon.run(Daemons.java:131)
+	at java.lang.Thread.run(Thread.java:1012)
+
+A resource was acquired at attached stack trace but never released. See java.io.Closeable for information on avoiding resource leaks. Callsite: Transitions.onTransitionReady
+
+========================================
+2026-12-22 21:22:39 system_server_strictmode (text, 1318 bytes)
+SystemUptimeMs: 56685
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 19455
+Loop-Violation-Number: 1
+Duration-Millis: 37230
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at java.io.UnixFileSystem.getBooleanAttributes(UnixFileSystem.java:301)
+	at java.io.File.isDirectory(File.java:859)
+	at android.app.ContextImpl.getDatabasePath(ContextImpl.java:1052)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java:370)
+	at android.database.sqlite.SQLiteOpenHelper.getReadableDatabase(SQLiteOpenHelper.java:340)
+	at com.android.server.net.watchlist.WatchlistReportDbHelper.getAggregatedRecords(WatchlistReportDbHelper.java:157)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.tryAggregateRecords(WatchlistLoggingHandler.java:278)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.handleMessage(WatchlistLoggingHandler.java:128)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:39 system_server_strictmode (text, 2141 bytes)
+SystemUptimeMs: 56686
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 19455
+Loop-Violation-Number: 2
+Duration-Millis: 37230
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at android.database.sqlite.SQLiteConnection.applyBlockGuardPolicy(SQLiteConnection.java:1302)
+	at android.database.sqlite.SQLiteConnection.executeForLong(SQLiteConnection.java:783)
+	at android.database.sqlite.SQLiteConnection.setPageSize(SQLiteConnection.java:313)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:279)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:218)
+	at android.database.sqlite.SQLiteConnectionPool.openConnectionLocked(SQLiteConnectionPool.java:535)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:222)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:214)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java:1163)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java:1143)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:1007)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:996)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java:373)
+	at android.database.sqlite.SQLiteOpenHelper.getReadableDatabase(SQLiteOpenHelper.java:340)
+	at com.android.server.net.watchlist.WatchlistReportDbHelper.getAggregatedRecords(WatchlistReportDbHelper.java:157)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.tryAggregateRecords(WatchlistLoggingHandler.java:278)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.handleMessage(WatchlistLoggingHandler.java:128)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:39 system_server_strictmode (text, 2164 bytes)
+SystemUptimeMs: 56689
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 19455
+Loop-Violation-Number: 3
+Duration-Millis: 37230
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at android.database.sqlite.SQLiteConnection.applyBlockGuardPolicy(SQLiteConnection.java:1302)
+	at android.database.sqlite.SQLiteConnection.executeForLong(SQLiteConnection.java:783)
+	at android.database.sqlite.SQLiteConnection.setForeignKeyModeFromConfiguration(SQLiteConnection.java:343)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:280)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:218)
+	at android.database.sqlite.SQLiteConnectionPool.openConnectionLocked(SQLiteConnectionPool.java:535)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:222)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:214)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java:1163)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java:1143)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:1007)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:996)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java:373)
+	at android.database.sqlite.SQLiteOpenHelper.getReadableDatabase(SQLiteOpenHelper.java:340)
+	at com.android.server.net.watchlist.WatchlistReportDbHelper.getAggregatedRecords(WatchlistReportDbHelper.java:157)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.tryAggregateRecords(WatchlistLoggingHandler.java:278)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.handleMessage(WatchlistLoggingHandler.java:128)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:39 system_server_strictmode (text, 2246 bytes)
+SystemUptimeMs: 56690
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 19455
+Loop-Violation-Number: 4
+Duration-Millis: 37230
+
+android.os.strictmode.DiskWriteViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onWriteToDisk(StrictMode.java:1639)
+	at android.database.sqlite.SQLiteConnection.applyBlockGuardPolicy(SQLiteConnection.java:1304)
+	at android.database.sqlite.SQLiteConnection.executeForString(SQLiteConnection.java:828)
+	at android.database.sqlite.SQLiteConnection.setJournalMode(SQLiteConnection.java:430)
+	at android.database.sqlite.SQLiteConnection.setJournalFromConfiguration(SQLiteConnection.java:352)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:281)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:218)
+	at android.database.sqlite.SQLiteConnectionPool.openConnectionLocked(SQLiteConnectionPool.java:535)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:222)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:214)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java:1163)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java:1143)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:1007)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:996)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java:373)
+	at android.database.sqlite.SQLiteOpenHelper.getReadableDatabase(SQLiteOpenHelper.java:340)
+	at com.android.server.net.watchlist.WatchlistReportDbHelper.getAggregatedRecords(WatchlistReportDbHelper.java:157)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.tryAggregateRecords(WatchlistLoggingHandler.java:278)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.handleMessage(WatchlistLoggingHandler.java:128)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:39 system_server_strictmode (text, 2246 bytes)
+SystemUptimeMs: 56690
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 19455
+Loop-Violation-Number: 5
+Duration-Millis: 37230
+
+android.os.strictmode.DiskWriteViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onWriteToDisk(StrictMode.java:1639)
+	at android.database.sqlite.SQLiteConnection.applyBlockGuardPolicy(SQLiteConnection.java:1304)
+	at android.database.sqlite.SQLiteConnection.executeForString(SQLiteConnection.java:828)
+	at android.database.sqlite.SQLiteConnection.setJournalMode(SQLiteConnection.java:433)
+	at android.database.sqlite.SQLiteConnection.setJournalFromConfiguration(SQLiteConnection.java:352)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:281)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:218)
+	at android.database.sqlite.SQLiteConnectionPool.openConnectionLocked(SQLiteConnectionPool.java:535)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:222)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:214)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java:1163)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java:1143)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:1007)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:996)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java:373)
+	at android.database.sqlite.SQLiteOpenHelper.getReadableDatabase(SQLiteOpenHelper.java:340)
+	at com.android.server.net.watchlist.WatchlistReportDbHelper.getAggregatedRecords(WatchlistReportDbHelper.java:157)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.tryAggregateRecords(WatchlistLoggingHandler.java:278)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.handleMessage(WatchlistLoggingHandler.java:128)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:39 system_server_strictmode (text, 2244 bytes)
+SystemUptimeMs: 56691
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 19455
+Loop-Violation-Number: 6
+Duration-Millis: 37230
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at android.database.sqlite.SQLiteConnection.applyBlockGuardPolicy(SQLiteConnection.java:1302)
+	at android.database.sqlite.SQLiteConnection.executeForString(SQLiteConnection.java:828)
+	at android.database.sqlite.SQLiteConnection.setSyncMode(SQLiteConnection.java:408)
+	at android.database.sqlite.SQLiteConnection.setSyncModeFromConfiguration(SQLiteConnection.java:362)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:282)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:218)
+	at android.database.sqlite.SQLiteConnectionPool.openConnectionLocked(SQLiteConnectionPool.java:535)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:222)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:214)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java:1163)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java:1143)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:1007)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:996)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java:373)
+	at android.database.sqlite.SQLiteOpenHelper.getReadableDatabase(SQLiteOpenHelper.java:340)
+	at com.android.server.net.watchlist.WatchlistReportDbHelper.getAggregatedRecords(WatchlistReportDbHelper.java:157)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.tryAggregateRecords(WatchlistLoggingHandler.java:278)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.handleMessage(WatchlistLoggingHandler.java:128)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:39 system_server_strictmode (text, 2149 bytes)
+SystemUptimeMs: 56692
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 19455
+Loop-Violation-Number: 7
+Duration-Millis: 37230
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at android.database.sqlite.SQLiteConnection.applyBlockGuardPolicy(SQLiteConnection.java:1302)
+	at android.database.sqlite.SQLiteConnection.executeForLong(SQLiteConnection.java:783)
+	at android.database.sqlite.SQLiteConnection.setJournalSizeLimit(SQLiteConnection.java:333)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:283)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:218)
+	at android.database.sqlite.SQLiteConnectionPool.openConnectionLocked(SQLiteConnectionPool.java:535)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:222)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:214)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java:1163)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java:1143)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:1007)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:996)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java:373)
+	at android.database.sqlite.SQLiteOpenHelper.getReadableDatabase(SQLiteOpenHelper.java:340)
+	at com.android.server.net.watchlist.WatchlistReportDbHelper.getAggregatedRecords(WatchlistReportDbHelper.java:157)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.tryAggregateRecords(WatchlistLoggingHandler.java:278)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.handleMessage(WatchlistLoggingHandler.java:128)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:39 system_server_strictmode (text, 2149 bytes)
+SystemUptimeMs: 56692
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 19455
+Loop-Violation-Number: 8
+Duration-Millis: 37230
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at android.database.sqlite.SQLiteConnection.applyBlockGuardPolicy(SQLiteConnection.java:1302)
+	at android.database.sqlite.SQLiteConnection.executeForLong(SQLiteConnection.java:783)
+	at android.database.sqlite.SQLiteConnection.setJournalSizeLimit(SQLiteConnection.java:335)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:283)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:218)
+	at android.database.sqlite.SQLiteConnectionPool.openConnectionLocked(SQLiteConnectionPool.java:535)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:222)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:214)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java:1163)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java:1143)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:1007)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:996)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java:373)
+	at android.database.sqlite.SQLiteOpenHelper.getReadableDatabase(SQLiteOpenHelper.java:340)
+	at com.android.server.net.watchlist.WatchlistReportDbHelper.getAggregatedRecords(WatchlistReportDbHelper.java:157)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.tryAggregateRecords(WatchlistLoggingHandler.java:278)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.handleMessage(WatchlistLoggingHandler.java:128)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:39 system_server_strictmode (text, 2155 bytes)
+SystemUptimeMs: 56703
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 19455
+Loop-Violation-Number: 9
+Duration-Millis: 37230
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at android.database.sqlite.SQLiteConnection.applyBlockGuardPolicy(SQLiteConnection.java:1302)
+	at android.database.sqlite.SQLiteConnection.executeForLong(SQLiteConnection.java:783)
+	at android.database.sqlite.SQLiteConnection.setAutoCheckpointInterval(SQLiteConnection.java:323)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:284)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:218)
+	at android.database.sqlite.SQLiteConnectionPool.openConnectionLocked(SQLiteConnectionPool.java:535)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:222)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:214)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java:1163)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java:1143)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:1007)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:996)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java:373)
+	at android.database.sqlite.SQLiteOpenHelper.getReadableDatabase(SQLiteOpenHelper.java:340)
+	at com.android.server.net.watchlist.WatchlistReportDbHelper.getAggregatedRecords(WatchlistReportDbHelper.java:157)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.tryAggregateRecords(WatchlistLoggingHandler.java:278)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.handleMessage(WatchlistLoggingHandler.java:128)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+
+========================================
+2026-12-22 21:22:39 system_server_strictmode (text, 2156 bytes)
+SystemUptimeMs: 56705
+Process: unknown
+Build: google/sdk_gphone64_x86_64/emu64xa:15/AE3A.240806.043/12960925:userdebug/dev-keys
+System-App: true
+Uptime-Millis: 19455
+Loop-Violation-Number: 10
+Duration-Millis: 37230
+
+android.os.strictmode.DiskReadViolation
+	at android.os.StrictMode$AndroidBlockGuardPolicy.onReadFromDisk(StrictMode.java:1683)
+	at android.database.sqlite.SQLiteConnection.applyBlockGuardPolicy(SQLiteConnection.java:1302)
+	at android.database.sqlite.SQLiteConnection.executeForLong(SQLiteConnection.java:783)
+	at android.database.sqlite.SQLiteConnection.setAutoCheckpointInterval(SQLiteConnection.java:325)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:284)
+	at android.database.sqlite.SQLiteConnection.open(SQLiteConnection.java:218)
+	at android.database.sqlite.SQLiteConnectionPool.openConnectionLocked(SQLiteConnectionPool.java:535)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:222)
+	at android.database.sqlite.SQLiteConnectionPool.open(SQLiteConnectionPool.java:214)
+	at android.database.sqlite.SQLiteDatabase.openInner(SQLiteDatabase.java:1163)
+	at android.database.sqlite.SQLiteDatabase.open(SQLiteDatabase.java:1143)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:1007)
+	at android.database.sqlite.SQLiteDatabase.openDatabase(SQLiteDatabase.java:996)
+	at android.database.sqlite.SQLiteOpenHelper.getDatabaseLocked(SQLiteOpenHelper.java:373)
+	at android.database.sqlite.SQLiteOpenHelper.getReadableDatabase(SQLiteOpenHelper.java:340)
+	at com.android.server.net.watchlist.WatchlistReportDbHelper.getAggregatedRecords(WatchlistReportDbHelper.java:157)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.tryAggregateRecords(WatchlistLoggingHandler.java:278)
+	at com.android.server.net.watchlist.WatchlistLoggingHandler.handleMessage(WatchlistLoggingHandler.java:128)
+	at android.os.Handler.dispatchMessage(Handler.java:107)
+	at android.os.Looper.loopOnce(Looper.java:232)
+	at android.os.Looper.loop(Looper.java:317)
+	at android.os.HandlerThread.run(HandlerThread.java:85)
+	at com.android.server.ServiceThread.run(ServiceThread.java:46)
+
+

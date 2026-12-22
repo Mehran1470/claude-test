@@ -1,0 +1,140 @@
+21:22:13 == 1. IDENTITY BEFORE adb root (the real unprivileged shell)
+21:22:13 [id before adb root] rc=0 uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0 
+21:22:13 [id shell - name lookup, reference UID of the shell user] uid=2000(shell) gid=2000(shell) groups=2000(shell) context=u:r:shell:s0 
+21:22:13 == 2. adb root attempt (result is recorded, not discarded)
+21:22:14 [adb root] rc=0 output:  
+21:22:15 [adb wait-for-device] rc=0
+21:22:18 [id after adb root] rc=0 uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0 
+21:22:18 ROOT_STATE=GRANTED (judged ONLY by the real 'adb shell id' after adb root)
+21:22:19 == 3. Security state (read only)
+21:22:20 [OK] SELinux mode (getenforce)
+    cmd: getenforce
+    | Enforcing
+21:22:20 [OK] build flags
+    cmd: echo "ro.build.type=$(getprop ro.build.type) ro.debuggable=$(getprop ro.debuggable) ro.secure=$(getprop ro.secure) ro.adb.secure=$(getprop ro.adb.secure)"
+    | ro.build.type=userdebug ro.debuggable=1 ro.secure=1 ro.adb.secure=0
+21:22:20 == 4. Process identities: system_server / installd / adbd (real values from /proc/PID/status)
+21:22:21 [process identity script] rc=0
+21:22:21 PROC_SUMMARY name=system_server pid=573 | Uid:	1000	1000	1000	1000 | Gid:	1000	1000	1000	1000 | Groups:	1001 1002 1003 1004 1005 1006 1007 1008 1009 1010 1018 1021 1023 1024 1032 1065 3001 3002 3003 3005 3006 3007 3009 3010 3011 3012  | selinux=u:r:system_server:s0
+21:22:21 PROC_SUMMARY name=installd pid=492 | Uid:	0	0	0	0 | Gid:	0	0	0	0 | Groups:	  | selinux=u:r:installd:s0
+21:22:21 PROC_SUMMARY name=adbd pid=2119 | Uid:	0	0	0	0 | Gid:	0	0	0	0 | Groups:	1004 1007 1011 1015 1028 1078 1079 3001 3002 3003 3006 3009 3011 3012  | selinux=u:r:su:s0
+    --- full output of the process identity script:
+    | PROC_SUMMARY name=system_server pid=573 | Uid:	1000	1000	1000	1000 | Gid:	1000	1000	1000	1000 | Groups:	1001 1002 1003 1004 1005 1006 1007 1008 1009 1010 1018 1021 1023 1024 1032 1065 3001 3002 3003 3005 3006 3007 3009 3010 3011 3012  | selinux=u:r:system_server:s0
+    | PROC_SUMMARY name=installd pid=492 | Uid:	0	0	0	0 | Gid:	0	0	0	0 | Groups:	  | selinux=u:r:installd:s0
+    | PROC_SUMMARY name=adbd pid=2119 | Uid:	0	0	0	0 | Gid:	0	0	0	0 | Groups:	1004 1007 1011 1015 1028 1078 1079 3001 3002 3003 3006 3009 3011 3012  | selinux=u:r:su:s0
+    | --- ps (PID UID GID USER GROUP LABEL NAME)
+    | ps rc=0, total lines visible to this caller: 346
+    |   PID   UID      GID USER         GROUP    LABEL                          NAME                       
+    |   492     0        0 root         root     u:r:installd:s0                installd
+    |   573  1000     1000 system       system   u:r:system_server:s0           system_server
+    |  2119     0        0 root         root     u:r:su:s0                      adbd
+21:22:21 == 5. Diagnostic resources, one by one (exit code of each real access attempt)
+21:22:21 [OK] dmesg read
+    cmd: o=$(dmesg 2>&1); r=$?; echo "$o" | head -n 2; exit $r
+    | [    9.071358] libprocessgroup: Removed cgroup /sys/fs/cgroup/uid_0/pid_368
+    | [    9.072348] init: Service 'ranchu-net' (pid 363) exited with status 0 oneshot service took 0.036000 seconds in background
+21:22:21 [OK] dmesg_restrict sysctl
+    cmd: cat /proc/sys/kernel/dmesg_restrict
+    | 0
+21:22:21 [OK] kptr_restrict sysctl
+    cmd: cat /proc/sys/kernel/kptr_restrict
+    | 2
+21:22:21 [OK] perf_event_paranoid sysctl
+    cmd: cat /proc/sys/kernel/perf_event_paranoid
+    | -1
+21:22:21 [OK] tracefs mount entry
+    cmd: grep tracefs /proc/mounts
+    | tracefs /sys/kernel/tracing tracefs rw,seclabel,relatime,gid=3012 0 0
+21:22:21 [OK] tracefs read tracing_on (/sys/kernel/tracing)
+    cmd: cat /sys/kernel/tracing/tracing_on
+    | 0
+21:22:22 [OK] tracefs list events (/sys/kernel/tracing)
+    cmd: o=$(ls /sys/kernel/tracing/events 2>&1); r=$?; echo "$o" | head -n 3; exit $r
+    | alarmtimer
+    | asoc
+    | avc
+21:22:22 [OK] tracefs write access trace_marker (/sys/kernel/tracing)
+    cmd: [ -e /sys/kernel/tracing/trace_marker ] || { echo 'path missing'; exit 3; }; [ -w /sys/kernel/tracing/trace_marker ] && echo writable || { echo 'exists but not writable'; exit 13; }
+    | writable
+21:22:22 [FAILED(rc=1)] tracefs read tracing_on (/sys/kernel/debug/tracing)
+    cmd: cat /sys/kernel/debug/tracing/tracing_on
+    | cat: /sys/kernel/debug/tracing/tracing_on: No such file or directory
+21:22:22 [FAILED(rc=1)] tracefs list events (/sys/kernel/debug/tracing)
+    cmd: o=$(ls /sys/kernel/debug/tracing/events 2>&1); r=$?; echo "$o" | head -n 3; exit $r
+    | ls: /sys/kernel/debug/tracing/events: No such file or directory
+21:22:22 [FAILED(rc=3)] tracefs write access trace_marker (/sys/kernel/debug/tracing)
+    cmd: [ -e /sys/kernel/debug/tracing/trace_marker ] || { echo 'path missing'; exit 3; }; [ -w /sys/kernel/debug/tracing/trace_marker ] && echo writable || { echo 'exists but not writable'; exit 13; }
+    | path missing
+21:22:22 [OK] tombstones dir metadata (/data/tombstones)
+    cmd: ls -ld /data/tombstones
+    | drwxrwxr-x 2 system system 4096 2026-12-22 21:21 /data/tombstones
+21:22:22 [OK] tombstones dir listing (/data/tombstones)
+    cmd: o=$(ls -l /data/tombstones 2>&1); r=$?; echo "$o" | head -n 5; exit $r
+    | total 0
+21:22:22 [OK] ANR dir listing (/data/anr)
+    cmd: o=$(ls -l /data/anr 2>&1); r=$?; echo "$o" | head -n 5; exit $r
+    | total 0
+21:22:22 [OK] dropbox via dumpsys
+    cmd: o=$(dumpsys dropbox 2>&1); r=$?; echo "$o" | head -n 3; exit $r
+    | Drop box contents: 29 entries
+    | Max entries: 1000
+    | Low priority rate limit period: 2000 ms
+21:22:22 [OK] logcat crash buffer
+    cmd: o=$(logcat -b crash -d -t 3 2>&1); r=$?; echo "$o" | head -n 3; exit $r
+    | (no output)
+21:22:23 [OK] logcat all buffers
+    cmd: o=$(logcat -b all -d -t 3 2>&1); r=$?; echo "$o" | head -n 3; exit $r
+    | --------- beginning of events
+    | 12-22 21:22:22.131  1275  2257 I gtalk_connection: 0
+    | --------- beginning of main
+21:22:23 [OK] /data/system listing
+    cmd: o=$(ls /data/system 2>&1); r=$?; echo "$o" | head -n 3; exit $r
+    | appops
+    | appops_accesses.xml
+    | authentication_stats
+21:22:23 [OK] /proc/1/status read
+    cmd: o=$(cat /proc/1/status 2>&1); r=$?; echo "$o" | head -n 3; exit $r
+    | Name:	init
+    | Umask:	0000
+    | State:	S (sleeping)
+21:22:23 [OK] write to /data/local/tmp
+    cmd: touch /data/local/tmp/.audit_w && rm -f /data/local/tmp/.audit_w && echo writable
+    | writable
+21:22:23 == 6. App UIDs before the install tests
+21:22:23 --- APP UIDs (before install tests): app UIDs are per-package (u0_aNNN = 10000+NNN), separate from shell (2000) and system (1000)
+21:22:23 [OK] UIDs of shell/system/installer packages
+    cmd: o=$(cmd package list packages -U 2>&1); r=$?; echo "$o" | grep -E "package:(android|com.android.shell|com.android.packageinstaller|com.google.android.packageinstaller|com.android.permissioncontroller|com.google.android.permissioncontroller) "; exit $r
+    | package:com.android.shell uid:2000
+    | package:com.google.android.permissioncontroller uid:10203
+    | package:android uid:1000
+    | package:com.google.android.packageinstaller uid:10101
+21:22:24 [OK] UIDs of third-party packages (e.g. the APK under test)
+    cmd: o=$(cmd package list packages -3 -U 2>&1); r=$?; echo "$o" | head -n 10; exit $r
+    | (no output)
+21:22:24 ADB_PERMISSION_AUDIT main checks complete
+21:22:24 [uid1000 wrapper setup] bind-mounted wrapper over /system/bin/cmd bind-mounted wrapper over /system/bin/abb --- sanity: su 1000 id uid=1000(system) gid=1000(system) groups=1000(system),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0 
+21:22:42 [uid evidence recorded by the wrappers] 1797974555 abb wrapper called as: uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0 uid=1000(system) gid=1000(system) groups=1000(system),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0 
+21:22:43 == 8. App UIDs and shell identity after the install tests
+21:22:43 [id after install tests] uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0 
+21:22:43 --- APP UIDs (after install tests): app UIDs are per-package (u0_aNNN = 10000+NNN), separate from shell (2000) and system (1000)
+21:22:43 [OK] UIDs of shell/system/installer packages
+    cmd: o=$(cmd package list packages -U 2>&1); r=$?; echo "$o" | grep -E "package:(android|com.android.shell|com.android.packageinstaller|com.google.android.packageinstaller|com.android.permissioncontroller|com.google.android.permissioncontroller) "; exit $r
+    | package:com.android.shell uid:2000
+    | package:com.google.android.permissioncontroller uid:10203
+    | package:android uid:1000
+    | package:com.google.android.packageinstaller uid:10101
+21:22:43 [OK] UIDs of third-party packages (e.g. the APK under test)
+    cmd: o=$(cmd package list packages -3 -U 2>&1); r=$?; echo "$o" | head -n 10; exit $r
+    | package:com.example.incrtest uid:10209
+21:22:46 [id at finalize] uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0 
+21:22:46 == 7. Collection results (files written by watchers/collectors)
+21:22:46 [COLLECTED] trace-setup.log (2 lines)
+21:22:46 [COLLECTED] trace.log (4032 lines)
+21:22:47 [COLLECTED] dmesg.log (1094 lines)
+21:22:47 [COLLECTED] logcat.log (62935 lines)
+21:22:47 [COLLECTED] uid-watch.log (84 lines)
+21:22:47 [COLLECTED] dmesg-final.log (1094 lines)
+21:22:47 [EMPTY] crash-buffer.log
+21:22:47 [COLLECTED] dropbox.log (1251 lines)
+21:22:47 [COLLECTED] tombstones-pull.log (2 lines)
+21:22:47 [tombstones pulled] 0 file(s)

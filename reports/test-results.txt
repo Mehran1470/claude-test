@@ -1,0 +1,6 @@
+emulator_runtime	PASS	emulator -version ran: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+avd_setup	PASS	t.ini + t.avd in ANDROID_AVD_HOME=/home/runner/.android/avd and 'emulator -list-avds' lists t
+emulator_boot	PASS	sys.boot_completed=1 (poll 9 of 110)
+adb_permission_audit	INFO	ROOT_STATE=GRANTED (see ADB_PERMISSION_AUDIT; informational, not pass/fail)
+install:IncrTest	PASS	adb install --incremental rc=0 with Success; device and emulator alive afterwards
+uid_change_report	INFO	UID_REPORT: 26 UID-syscall events traced, 0 with first arg 0 (->root), 0 of those descend from a uid-1000 process, 0 'defex' lines in logs (stock emulator has no DEFEX) (details: uid-report.txt)

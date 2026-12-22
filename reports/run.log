@@ -1,0 +1,96 @@
+1797974441.550 [RUNSH] android env: HOME=/home/runner XDG_CONFIG_HOME=/home/runner/.config ANDROID_USER_HOME=/home/runner/.android ANDROID_AVD_HOME=/home/runner/.android/avd ANDROID_EMULATOR_HOME=/home/runner/.android ANDROID_SDK_HOME=<unset> SDK=/usr/local/lib/android/sdk
+1797974441.602 [RUNSH] setup: enable KVM
+crw-rw-rw- 1 root kvm 10, 232 Dec 22 21:20 /dev/kvm
+1797974441.437 [RUNSH] setup: install emulator + system image system-images;android-35;google_apis;x86_64
+yes: standard output: Broken pipe
+1797974490.547 [RUNSH] setup: emulator runtime libraries (libpulse0)
+1797974498.402 [RUNSH] apt exit code: 0 (see apt.log)
+1797974499.503 [RUNSH] avdmanager create exit code: 0
+1797974499.580 [RUNSH] TEST_RESULT [PASS] emulator_runtime - emulator -version ran: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+1797974499.599 [RUNSH] TEST_RESULT [PASS] avd_setup - t.ini + t.avd in ANDROID_AVD_HOME=/home/runner/.android/avd and 'emulator -list-avds' lists t
+1797974501.360 [RUNSH] boot emulator
+1797974533.646 [RUNSH] boot_completed=1
+1797974533.663 [RUNSH] TEST_RESULT [PASS] emulator_boot - sys.boot_completed=1 (poll 9 of 110)
+1797974533.687 [RUNSH] ADB_AUDIT == 1. IDENTITY BEFORE adb root (the real unprivileged shell)
+1797974533.758 [RUNSH] ADB_AUDIT [id before adb root] rc=0 uid=2000(shell) gid=2000(shell) groups=2000(shell),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:shell:s0 
+1797974533.814 [RUNSH] ADB_AUDIT [id shell - name lookup, reference UID of the shell user] uid=2000(shell) gid=2000(shell) groups=2000(shell) context=u:r:shell:s0 
+1797974533.839 [RUNSH] ADB_AUDIT == 2. adb root attempt (result is recorded, not discarded)
+1797974534.993 [RUNSH] ADB_AUDIT [adb root] rc=0 output:  
+1797974535.309 [RUNSH] ADB_AUDIT [adb wait-for-device] rc=0
+1797974538.133 [RUNSH] ADB_AUDIT [id after adb root] rc=0 uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0 
+1797974538.885 [RUNSH] ADB_AUDIT ROOT_STATE=GRANTED (judged ONLY by the real 'adb shell id' after adb root)
+1797974539.486 [RUNSH] ADB_AUDIT == 3. Security state (read only)
+1797974540.101 [RUNSH] ADB_AUDIT [OK] SELinux mode (getenforce)
+1797974540.621 [RUNSH] ADB_AUDIT [OK] build flags
+1797974540.862 [RUNSH] ADB_AUDIT == 4. Process identities: system_server / installd / adbd (real values from /proc/PID/status)
+1797974541.206 [RUNSH] ADB_AUDIT [process identity script] rc=0
+1797974541.235 [RUNSH] ADB_AUDIT PROC_SUMMARY name=system_server pid=573 | Uid:	1000	1000	1000	1000 | Gid:	1000	1000	1000	1000 | Groups:	1001 1002 1003 1004 1005 1006 1007 1008 1009 1010 1018 1021 1023 1024 1032 1065 3001 3002 3003 3005 3006 3007 3009 3010 3011 3012  | selinux=u:r:system_server:s0
+1797974541.259 [RUNSH] ADB_AUDIT PROC_SUMMARY name=installd pid=492 | Uid:	0	0	0	0 | Gid:	0	0	0	0 | Groups:	  | selinux=u:r:installd:s0
+1797974541.283 [RUNSH] ADB_AUDIT PROC_SUMMARY name=adbd pid=2119 | Uid:	0	0	0	0 | Gid:	0	0	0	0 | Groups:	1004 1007 1011 1015 1028 1078 1079 3001 3002 3003 3006 3009 3011 3012  | selinux=u:r:su:s0
+1797974541.446 [RUNSH] ADB_AUDIT == 5. Diagnostic resources, one by one (exit code of each real access attempt)
+1797974541.556 [RUNSH] ADB_AUDIT [OK] dmesg read
+1797974541.632 [RUNSH] ADB_AUDIT [OK] dmesg_restrict sysctl
+1797974541.726 [RUNSH] ADB_AUDIT [OK] kptr_restrict sysctl
+1797974541.789 [RUNSH] ADB_AUDIT [OK] perf_event_paranoid sysctl
+1797974541.859 [RUNSH] ADB_AUDIT [OK] tracefs mount entry
+1797974541.910 [RUNSH] ADB_AUDIT [OK] tracefs read tracing_on (/sys/kernel/tracing)
+1797974542.113 [RUNSH] ADB_AUDIT [OK] tracefs list events (/sys/kernel/tracing)
+1797974542.183 [RUNSH] ADB_AUDIT [OK] tracefs write access trace_marker (/sys/kernel/tracing)
+1797974542.259 [RUNSH] ADB_AUDIT [FAILED(rc=1)] tracefs read tracing_on (/sys/kernel/debug/tracing)
+1797974542.349 [RUNSH] ADB_AUDIT [FAILED(rc=1)] tracefs list events (/sys/kernel/debug/tracing)
+1797974542.415 [RUNSH] ADB_AUDIT [FAILED(rc=3)] tracefs write access trace_marker (/sys/kernel/debug/tracing)
+1797974542.483 [RUNSH] ADB_AUDIT [OK] tombstones dir metadata (/data/tombstones)
+1797974542.573 [RUNSH] ADB_AUDIT [OK] tombstones dir listing (/data/tombstones)
+1797974542.642 [RUNSH] ADB_AUDIT [OK] ANR dir listing (/data/anr)
+1797974542.749 [RUNSH] ADB_AUDIT [OK] dropbox via dumpsys
+1797974542.849 [RUNSH] ADB_AUDIT [OK] logcat crash buffer
+1797974543.216 [RUNSH] ADB_AUDIT [OK] logcat all buffers
+1797974543.113 [RUNSH] ADB_AUDIT [OK] /data/system listing
+1797974543.241 [RUNSH] ADB_AUDIT [OK] /proc/1/status read
+1797974543.382 [RUNSH] ADB_AUDIT [OK] write to /data/local/tmp
+1797974543.581 [RUNSH] ADB_AUDIT == 6. App UIDs before the install tests
+1797974543.599 [RUNSH] ADB_AUDIT --- APP UIDs (before install tests): app UIDs are per-package (u0_aNNN = 10000+NNN), separate from shell (2000) and system (1000)
+1797974543.885 [RUNSH] ADB_AUDIT [OK] UIDs of shell/system/installer packages
+1797974544.559 [RUNSH] ADB_AUDIT [OK] UIDs of third-party packages (e.g. the APK under test)
+1797974544.818 [RUNSH] ADB_AUDIT ADB_PERMISSION_AUDIT main checks complete
+1797974544.951 [RUNSH] TEST_RESULT [INFO] adb_permission_audit - ROOT_STATE=GRANTED (see ADB_PERMISSION_AUDIT; informational, not pass/fail)
+1797974544.849 [RUNSH] ADB_AUDIT [uid1000 wrapper setup] bind-mounted wrapper over /system/bin/cmd bind-mounted wrapper over /system/bin/abb --- sanity: su 1000 id uid=1000(system) gid=1000(system) groups=1000(system),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0 
+1797974544.869 [RUNSH] incremental install tests
+1797974546.280 [RUNSH] no APK in apk/ - generating a 200MB test APK so incremental install is exercised
+1797974551.486 [RUNSH] signing IncrTest (v2+v4)
+1797974555.965 [RUNSH] START adb install --incremental IncrTest
+1797974556.561 [RUNSH] END install IncrTest, exit code: 0
+1797974561.624 [RUNSH] device still alive after IncrTest
+1797974562.168 [RUNSH] emulator process alive
+1797974562.211 [RUNSH] TEST_RESULT [PASS] install:IncrTest - adb install --incremental rc=0 with Success; device and emulator alive afterwards
+1797974562.391 [RUNSH] ADB_AUDIT [uid evidence recorded by the wrappers] 1797974555 abb wrapper called as: uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0 uid=1000(system) gid=1000(system) groups=1000(system),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0 
+1797974563.470 [RUNSH] ADB_AUDIT == 8. App UIDs and shell identity after the install tests
+1797974563.549 [RUNSH] ADB_AUDIT [id after install tests] uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0 
+1797974563.589 [RUNSH] ADB_AUDIT --- APP UIDs (after install tests): app UIDs are per-package (u0_aNNN = 10000+NNN), separate from shell (2000) and system (1000)
+1797974563.816 [RUNSH] ADB_AUDIT [OK] UIDs of shell/system/installer packages
+1797974563.999 [RUNSH] ADB_AUDIT [OK] UIDs of third-party packages (e.g. the APK under test)
+1797974564.419 [RUNSH] collect crash evidence
+1797974566.701 [RUNSH] ADB_AUDIT [id at finalize] uid=0(root) gid=0(root) groups=0(root),1004(input),1007(log),1011(adb),1015(sdcard_rw),1028(sdcard_r),1078(ext_data_rw),1079(ext_obb_rw),3001(net_bt_admin),3002(net_bt),3003(inet),3006(net_bw_stats),3009(readproc),3011(uhid),3012(readtracefs) context=u:r:su:s0 
+1797974566.742 [RUNSH] ADB_AUDIT == 7. Collection results (files written by watchers/collectors)
+1797974566.804 [RUNSH] ADB_AUDIT [COLLECTED] trace-setup.log (2 lines)
+1797974566.990 [RUNSH] ADB_AUDIT [COLLECTED] trace.log (4032 lines)
+1797974567.416 [RUNSH] ADB_AUDIT [COLLECTED] dmesg.log (1094 lines)
+1797974567.234 [RUNSH] ADB_AUDIT [COLLECTED] logcat.log (62935 lines)
+1797974567.294 [RUNSH] ADB_AUDIT [COLLECTED] uid-watch.log (84 lines)
+1797974567.353 [RUNSH] ADB_AUDIT [COLLECTED] dmesg-final.log (1094 lines)
+1797974567.396 [RUNSH] ADB_AUDIT [EMPTY] crash-buffer.log
+1797974567.459 [RUNSH] ADB_AUDIT [COLLECTED] dropbox.log (1251 lines)
+1797974567.549 [RUNSH] ADB_AUDIT [COLLECTED] tombstones-pull.log (2 lines)
+1797974567.598 [RUNSH] ADB_AUDIT [tombstones pulled] 0 file(s)
+1797974567.859 [RUNSH] TEST_RESULT [INFO] uid_change_report - UID_REPORT: 26 UID-syscall events traced, 0 with first arg 0 (->root), 0 of those descend from a uid-1000 process, 0 'defex' lines in logs (stock emulator has no DEFEX) (details: uid-report.txt)
+1797974567.885 [RUNSH] ==== TEST SUMMARY (which test really ran, which failed) ====
+1797974568.416 [RUNSH]   [PASS] emulator_runtime - emulator -version ran: Android emulator version 37.3.10.0 (build_id 16970787) (CL:N/A)
+1797974568.869 [RUNSH]   [PASS] avd_setup - t.ini + t.avd in ANDROID_AVD_HOME=/home/runner/.android/avd and 'emulator -list-avds' lists t
+1797974568.134 [RUNSH]   [PASS] emulator_boot - sys.boot_completed=1 (poll 9 of 110)
+1797974568.415 [RUNSH]   [INFO] adb_permission_audit - ROOT_STATE=GRANTED (see ADB_PERMISSION_AUDIT; informational, not pass/fail)
+1797974568.465 [RUNSH]   [PASS] install:IncrTest - adb install --incremental rc=0 with Success; device and emulator alive afterwards
+1797974568.500 [RUNSH]   [INFO] uid_change_report - UID_REPORT: 26 UID-syscall events traced, 0 with first arg 0 (->root), 0 of those descend from a uid-1000 process, 0 'defex' lines in logs (stock emulator has no DEFEX) (details: uid-report.txt)
+1797974568.547 [RUNSH] install tests executed: 1, failed tests: 0, environment failures: 0
+1797974568.593 [RUNSH] exit code: 0 (0=all passed, 1=test failed, 2=environment failure or nothing ran, 3=interrupted)
+1797974569.347 [RUNSH] merging into MASTER-TIMELINE.log
+1797974569.199 [RUNSH] done
