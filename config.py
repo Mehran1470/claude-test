@@ -19,12 +19,21 @@ DEFAULTS = {
     # صدا
     "whisper_model": "medium",
     "record_seconds": 5,
+    "tts_enabled": True,    # جواب را با صدا بخواند
+    "tts_rate": 170,
+    "tts_voice": "",        # بخشی از اسم صدا؛ خالی = خودکار (صدای فارسی اگر نصب باشد)
 
     # کنترل و امنیت
     "mouse_speed": 1.0,      # 0.2 تا 3
     "max_steps": 25,
     "screen_width": 1280,    # عرض تصویری که به مدل می‌رود
     "confirm_risky": True,   # قبل از کارهای برگشت‌ناپذیر تأیید بگیرد
+    "show_drawing": True,    # قبل از کلیک، هدف را روی صفحه نشان بدهد
+
+    # ظاهر و گفتگو
+    "theme": "dark",         # dark / light / system
+    "show_pill": True,       # نوار شناور پایین صفحه
+    "history_turns": 5,      # چند نوبت گفتگوی قبلی به مدل داده شود
 }
 
 

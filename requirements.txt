@@ -7,3 +7,5 @@ pyperclip
 pillow
 pynput
 requests
+customtkinter
+pyttsx3
