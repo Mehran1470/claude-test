@@ -1,6 +1,6 @@
-"""ساخت لوگوی Skydive: یک چتر سفید روی زمینه‌ی آبی تیره که زیرش نشانگر ماوس است.
-خروجی: assets/logo.png و assets/icon.ico
-اجرا: python make_logo.py
+"""Skydive logo generator: a white parachute over a dark blue background with a mouse cursor below.
+Output: assets/logo.png and assets/icon.ico
+Run: python make_logo.py
 """
 
 import math
@@ -11,7 +11,7 @@ from PIL import Image, ImageDraw
 HERE = os.path.dirname(os.path.abspath(__file__))
 ASSETS = os.path.join(HERE, "assets")
 
-S = 1024  # بزرگ می‌کشیم و بعد کوچک می‌کنیم تا لبه‌ها صاف شوند
+S = 1024  # draw large, then downscale for smooth edges
 
 
 def build():
@@ -63,7 +63,8 @@ def main():
         os.path.join(ASSETS, "icon.ico"),
         sizes=[(256, 256), (128, 128), (64, 64), (48, 48), (32, 32), (16, 16)],
     )
-    print("logo.png و icon.ico ساخته شد.")
+    # ASCII only: the Windows CI runner's console encoding (cp1252) cannot print Persian
+    print("logo.png and icon.ico created.")
 
 
 if __name__ == "__main__":
