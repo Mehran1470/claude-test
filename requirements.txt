@@ -1,0 +1,9 @@
+faster-whisper
+huggingface_hub
+sounddevice
+numpy
+pyautogui
+pyperclip
+pillow
+pynput
+requests
