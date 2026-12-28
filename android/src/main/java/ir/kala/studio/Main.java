@@ -3,13 +3,13 @@ package ir.kala.studio;
 import android.app.Activity;
 import android.content.*;
 import android.net.Uri;
-import android.os.*;
+import android.os.Bundle;
 import android.provider.MediaStore;
 import android.webkit.*;
 import java.io.*;
 
 public class Main extends Activity {
-  WebView web; Process server; String slot = "lite";
+  WebView web; java.lang.Process server; String slot = "lite";
 
   @Override protected void onCreate(Bundle b) {
     super.onCreate(b);

@@ -1,9 +1,9 @@
 #!/usr/bin/env bash
 set -euo pipefail
 ROOT=$PWD; mkdir -p out
-exec > >(tee out/build.log) 2>&1
+exec > >(tee "$ROOT/out/build.log") 2>&1
 # Publish the error lines as an annotation so they can be read without logging in.
-report() { c=$?; [ $c -eq 0 ] && return; sleep 2; m=$( (grep -iE 'error|wrong|failed' out/build.log | head -15; tail -12 out/build.log) | head -c 3500 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::error::$m"; }
+report() { c=$?; [ $c -eq 0 ] && return; sleep 2; m=$( (grep -iE 'error|wrong|failed' "$ROOT/out/build.log" | head -15; tail -12 "$ROOT/out/build.log") | head -c 3500 | sed 's/%/%25/g' | awk '{printf "%s%%0A", $0}'); echo "::error::$m"; }
 trap report EXIT
 NDK=${ANDROID_NDK_LATEST_HOME:-$ANDROID_NDK_HOME}
 git clone --depth 1 https://github.com/ggml-org/llama.cpp /tmp/llama
