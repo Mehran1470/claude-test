@@ -1,6 +1,6 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
   <uses-permission android:name="android.permission.INTERNET"/>
-  <application android:label="کالا گیم استودیو" android:icon="@drawable/ic_app" android:usesCleartextTraffic="true" android:extractNativeLibs="true" android:theme="@android:style/Theme.DeviceDefault.DayNight">
+  <application android:label="گیم استودیو" android:icon="@drawable/ic_app" android:usesCleartextTraffic="true" android:extractNativeLibs="true" android:theme="@android:style/Theme.DeviceDefault.DayNight">
     <activity android:name=".Studio" android:exported="true" android:configChanges="orientation|screenSize|keyboardHidden|uiMode">
       <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
     </activity>
