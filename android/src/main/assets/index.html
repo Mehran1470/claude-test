@@ -1,0 +1,86 @@
+<!doctype html><html dir="rtl" lang="fa"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+body{margin:0;font-family:sans-serif;background:#f8f9ff;color:#1b1c20;padding:16px}
+h1{font-size:24px;color:#1a73e8}.tile{background:#e8eefc;border-radius:24px;padding:20px;margin:10px 0;font-size:18px}
+button,select,textarea,input{font:inherit;border-radius:16px;border:1px solid #c8d0e0;padding:10px;margin:4px 0}
+button{background:#1a73e8;color:#fff;border:0}textarea{width:100%;box-sizing:border-box}
+iframe{width:100%;height:60vh;border:1px solid #ccc;border-radius:16px;background:#fff}
+pre{white-space:pre-wrap;background:#fff;border-radius:16px;padding:10px}section{display:none}section.on{display:block}
+</style></head><body>
+<h1 onclick="go('home')">کالا گیم استودیو</h1>
+<div><select id="m"><option value="lite">Qwen لایت</option><option value="coder">Qwen Coder</option></select>
+<button onclick="B('pick',m.value)">افزودن فایل GGUF</button> <button onclick="load()">روشن کردن</button></div>
+<div id="st">مدل خاموش است</div>
+<section id="home" class="on"><div class="tile" onclick="go('chat')">💬 چت</div><div class="tile" onclick="go('skills')">🧩 مهارت‌ها</div><div class="tile" onclick="go('lab')">🎮 آزمایشگاه بازی</div><div class="tile" onclick="go('games')">💾 بازی‌ها</div></section>
+<section id="chat"><div id="log"></div><textarea id="q"></textarea><button onclick="chat()">بفرست</button></section>
+<section id="skills">هر مهارت یک دستور کوتاه در هر خط است که به مدل داده می‌شود.<textarea id="sk" rows="8" oninput="localStorage.sk=value"></textarea></section>
+<section id="lab"><textarea id="idea" placeholder="چه بازی‌ای بسازم؟"></textarea><button onclick="build()">بساز و تست کن</button> <button onclick="keep()">ذخیره</button><pre id="dbg"></pre><iframe id="fr" sandbox="allow-scripts"></iframe></section>
+<section id="games"></section>
+<script>
+const $=id=>document.getElementById(id),B=(c,a)=>prompt(c,a||'')||'';
+let hist=[],code='',errs=[],busy=false;
+sk.value=localStorage.sk||'';
+function status(t){st.textContent=t}
+function go(n){document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===n));if(n==='games')list()}
+const sleep=t=>new Promise(r=>setTimeout(r,t));
+async function load(){
+  if(!B('has',m.value))return status('اول فایل مدل را اضافه کن');
+  const r=B('start',m.value);if(r)return status(r);
+  for(let i=0;i<240;i++){
+    status('در حال بارگذاری… '+i+' ثانیه');await sleep(1000);
+    if(!B('alive'))return status('مدل بالا نیامد:\n'+B('log'));
+    try{if((await fetch('http://127.0.0.1:8089/health')).ok)return status('مدل آماده است')}catch(e){}
+  }
+  status('مدل آماده نشد:\n'+B('log'));
+}
+async function ask(messages){
+  const sys={role:'system',content:'You are a helpful assistant.\n'+sk.value};
+  const r=await fetch('http://127.0.0.1:8089/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages:[sys,...messages],temperature:0.3,max_tokens:4000,chat_template_kwargs:{enable_thinking:false}})});
+  const j=await r.json();if(!r.ok)throw Error(j.error?.message||r.status);
+  return j.choices[0].message.content.replace(/<think>[\s\S]*?<\/think>/g,'').trim();
+}
+function add(t){const p=document.createElement('pre');p.textContent=t;log.append(p)}
+async function chat(){
+  const t=q.value.trim();if(!t||busy)return;busy=true;q.value='';add(t);hist.push({role:'user',content:t});
+  try{const a=await ask(hist.slice(-8));hist.push({role:'assistant',content:a});add(a)}catch(e){hist.pop();add('خطا: '+e.message)}
+  busy=false;
+}
+const probe=`<meta http-equiv="Content-Security-Policy" content="default-src 'unsafe-inline' data: blob:"><script>const P=m=>parent.postMessage({e:String(m)},'*');onerror=(m,s,l)=>{P(m+' (line '+l+')')};onunhandledrejection=e=>P(e.reason);console.error=(...a)=>P(a.join(' '));addEventListener('load',()=>setTimeout(()=>{if(!document.querySelector('canvas,button')&&!document.body.innerText.trim())P('blank screen')},1500))<\/script>`;
+addEventListener('message',e=>{if(e.source===fr.contentWindow&&e.data&&e.data.e&&errs.length<5)errs.push(e.data.e)});
+function hint(e){
+  if(/is not defined/.test(e))return 'Declare it before use or fix the spelling.';
+  if(/of (null|undefined)/.test(e))return 'Run the script after the elements exist and check the ids.';
+  if(/Unexpected|SyntaxError|missing/.test(e))return 'Fix brackets and quotes; return the complete file.';
+  if(/blank/.test(e))return 'Draw something visible and start the game loop.';
+  return 'Check that line.';
+}
+async function run(){errs=[];fr.srcdoc=probe+code;await sleep(4000);return errs}
+async function build(){
+  const t=idea.value.trim();if(!t||busy)return;busy=true;
+  const base='Write a complete single-file HTML game (inline CSS and JS, no external files, touch controls, canvas 2D or WebGL). Reply with only the code. Game: '+t;
+  let msg=base;
+  try{
+    for(let i=1;i<=4;i++){
+      dbg.textContent+='\nدور '+i+': مدل در حال نوشتن است…';
+      const a=await ask([{role:'user',content:msg}]);
+      code=(a.match(/```(?:html)?\s*([\s\S]*?)(```|$)/)||[0,a])[1];
+      const e=await run();
+      if(!e.length){dbg.textContent+='\nخطای اجرایی دیده نشد. خودت بازی‌اش کن.';break}
+      dbg.textContent+='\n'+e.join('\n');
+      msg=base+'\n\nYour previous code:\n'+code+'\n\nErrors:\n'+e.map(x=>x+' -> '+hint(x)).join('\n')+'\nReturn the full fixed file.';
+      if(i===4)dbg.textContent+='\nبعد از ۴ دور هنوز خطا دارد.';
+    }
+  }catch(e){dbg.textContent+='\nخطا: '+e.message}
+  busy=false;
+}
+const saved=()=>JSON.parse(localStorage.g||'[]');
+function keep(){if(!code)return;const g=saved();g.push({n:idea.value.slice(0,40),c:code});localStorage.g=JSON.stringify(g);status('ذخیره شد')}
+function list(){
+  games.textContent='';
+  saved().forEach(x=>{const d=document.createElement('div');d.className='tile';d.textContent=x.n+' ';
+    const b=(t,f)=>{const k=document.createElement('button');k.textContent=t;k.onclick=f;d.append(k,' ')};
+    b('اجرا',()=>{code=x.c;idea.value=x.n;go('lab');run()});
+    b('خروجی در Downloads',()=>status(B('save',x.c)==='1'?'در Downloads ذخیره شد':'ذخیره نشد'));
+    games.append(d)});
+}
+</script></body></html>
