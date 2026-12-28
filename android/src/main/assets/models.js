@@ -9,3 +9,4 @@ dlb.onclick=()=>{B('dl',m.value+'|'+URLS[m.value]);status('دانلود شروع
 m.after(' ',dlb);
 setInterval(()=>{for(const n in URLS){const r=B('prog',n);if(!r)continue;
   status(r==='done'?'دانلود '+n+' تمام شد؛ «روشن کردن» را بزن':r==='fail'?'دانلود '+n+' ناموفق بود':'دانلود '+n+': '+r+' مگابایت')}},3000);
+document.body.append(Object.assign(document.createElement('script'),{src:'theme.js'}));
